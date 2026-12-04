@@ -43,9 +43,9 @@ class SourceResolver:
     ) -> Dict[str, Any]:
         """
         Async query resolution supporting configurable answer modes:
-        - 'gemini_web': Interim web-assisted Gemini + Google Search grounding.
+        - 'gemini_web': Retrieved local statutory evidence followed by Gemini generation.
         - 'rag': Local statutory RAG pipeline + official knowledge catalog.
-        - 'hybrid' / 'combined': Local RAG first, falling back/augmenting with Gemini web grounding.
+        - 'hybrid' / 'combined': Retrieved local statutory evidence plus Gemini and optional web grounding.
         """
         import os
         from ...config import settings
@@ -56,6 +56,19 @@ class SourceResolver:
         target_jur = jurisdiction.lower() if jurisdiction else "all"
         effective_mode = (mode or os.getenv("CHAT_ANSWER_MODE", settings.CHAT_ANSWER_MODE)).strip().lower()
 
+        # Preserve existing non-RAG workflows (administrative services, out-of-scope
+        # queries, and jurisdiction clarification) before the cooperative-law path.
+        route_info = query_router.route_query(q_clean, user_jurisdiction=target_jur)
+        if route_info.get("target_handler") in {
+            "out_of_scope_handler", "official_service_retriever", "jurisdiction_clarifier",
+        }:
+            return self.resolve_query(
+                query=q_clean,
+                language=target_lang,
+                jurisdiction=target_jur,
+                attached_doc=attached_doc,
+            )
+
         if effective_mode == "rag":
             return self.resolve_query(
                 query=q_clean,
@@ -64,32 +77,45 @@ class SourceResolver:
                 attached_doc=attached_doc,
             )
 
-        if effective_mode in ("hybrid", "combined"):
-            rag_res = self.resolve_query(
-                query=q_clean,
-                language=target_lang,
-                jurisdiction=target_jur,
-                attached_doc=attached_doc,
+        # Gemini and hybrid modes use the same retrieval-first path. No Gemini
+        # answer is generated when the local corpus has no relevant evidence.
+        from ...rag.rag_pipeline import rag_pipeline
+        retrieval = rag_pipeline.retrieve_for_generation(
+            query=q_clean,
+            user_language=target_lang,
+            user_jurisdiction=target_jur,
+        )
+        if retrieval["status"] == "clarification_required":
+            from ...rag.answer_generator import answer_generator
+            return answer_generator._build_clarification_response(
+                retrieval["clarification_prompt"], target_lang, retrieval["jurisdiction"]
             )
-            if rag_res.get("uncertainty", {}).get("status") == "verified" and rag_res.get("citations"):
-                return rag_res
-            return await gemini_web_service.generate_grounded_answer(
-                query=q_clean,
-                language=target_lang,
-                jurisdiction=target_jur,
-                history=history,
-                rag_context=rag_res.get("plainExplanation"),
-                mode_label="hybrid",
+        if retrieval["status"] != "retrieved":
+            from ...rag.answer_generator import answer_generator
+            return answer_generator._build_no_evidence_response(
+                target_lang, retrieval.get("jurisdiction", target_jur), query=q_clean
             )
 
-        # Default interim mode: gemini_web
-        return await gemini_web_service.generate_grounded_answer(
+        result = await gemini_web_service.generate_grounded_answer(
             query=q_clean,
             language=target_lang,
-            jurisdiction=target_jur,
+            jurisdiction=retrieval["jurisdiction"],
             history=history,
-            mode_label="gemini_web",
+            rag_context=retrieval["context"],
+            local_sources=retrieval["sources"],
+            mode_label="hybrid" if effective_mode in ("hybrid", "combined") else "gemini_web",
         )
+        if not result.get("isError"):
+            result["source_provenance"] = (
+                "HYBRID_RAG_WEB_GEMINI"
+                if result.get("retrievalTelemetry", {}).get("webSearchUsed")
+                else "VERIFIED_LOCAL_LEGAL_CORPUS"
+            )
+            result["groundingStatus"] = result["source_provenance"]
+            result["jurisdiction"] = retrieval["jurisdiction"].capitalize()
+            result["retrievalTelemetry"]["localSourceCount"] = len(retrieval["sources"])
+            result["retrievalTelemetry"].update(retrieval.get("retrieval_telemetry", {}))
+        return result
 
     def resolve_query(
         self,

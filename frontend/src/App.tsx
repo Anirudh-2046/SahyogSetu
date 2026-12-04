@@ -63,10 +63,10 @@ export function App() {
     return DEFAULT_LANGUAGE;
   });
 
-  // Dedicated Legal Jurisdiction State (Central, Haryana, J&K, Punjab, All)
+  // Dedicated Legal Jurisdiction State (Central, J&K, Punjab, All)
   const [jurisdiction, setJurisdiction] = useState<JurisdictionCode>(() => {
     const saved = getStoredVal(STORAGE_JURISDICTION_KEY, 'sanjha_sahayak_jurisdiction');
-    if (saved && ['all', 'central', 'haryana', 'jk', 'punjab'].includes(saved)) {
+    if (saved && ['all', 'central', 'jk', 'punjab'].includes(saved)) {
       return saved as JurisdictionCode;
     }
     return 'all';

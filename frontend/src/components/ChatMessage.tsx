@@ -961,6 +961,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                       </a>
                     </div>
                   )}
+                  {c.localPdfRef && (
+                    <div style={{ marginTop: '4px', color: 'var(--text-muted)', fontSize: '10.5px', overflowWrap: 'anywhere' }}>
+                      Original PDF reference: {c.localPdfRef}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

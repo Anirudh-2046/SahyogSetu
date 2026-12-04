@@ -22,6 +22,7 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({
   const containerRef = useFocusTrap(isOpen, onClose);
   if (!isOpen) return null;
   const t = getTranslation(currentLang);
+  const hasIndexedTextSources = citations.some((citation) => citation.sourceOrigin === 'indexed_txt');
 
   return (
     <div
@@ -134,7 +135,11 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({
           }}
         >
           <Scale size={15} style={{ flexShrink: 0 }} aria-hidden="true" />
-          <span>{t.originalGazetteText}</span>
+          <span>
+            {hasIndexedTextSources
+              ? 'Passages are from indexed TXT extracts; the PDF reference identifies the supplied original.'
+              : t.originalGazetteText}
+          </span>
         </div>
 
         {/* Citations List with Enhanced Reusable Citation Cards */}
@@ -178,6 +183,9 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({
                 documentVersion={c.documentVersion}
                 documentDate={c.documentDate}
                 url={c.url}
+                localPdfRef={c.localPdfRef}
+                sourceOrigin={c.sourceOrigin}
+                textQuality={c.textQuality}
                 verbatimExcerpt={c.verbatimExcerpt}
                 translatedExcerpt={c.translatedExcerpt}
                 plainExplanation={c.plainExplanation}

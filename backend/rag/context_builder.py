@@ -6,6 +6,7 @@ source URLs, and retrieval telemetry without discarding citation metadata.
 """
 
 from typing import List, Dict, Any, Tuple
+import re
 
 class ContextBuilder:
     """Builds grounded context payloads and source citation metadata maps."""
@@ -41,9 +42,24 @@ class ContextBuilder:
             section = chunk.get("section")
             rule = chunk.get("rule")
             sec_label = f"Section {section}" if section else (f"Rule {rule}" if rule else "Statutory Provision")
-            page_start = chunk.get("page_start", 1)
-            page_end = chunk.get("page_end", 1)
-            pages_str = f"Page {page_start}" if page_start == page_end else f"Pages {page_start}-{page_end}"
+            # A merged small chunk may contain more than one provision. Cite the
+            # full provision span instead of attributing all text to its first rule.
+            provision_matches = re.findall(
+                r"^\s*(Section|Rule)\s+([0-9A-Z]+(?:[.-][0-9A-Z]+)*)\b",
+                chunk.get("chunk_text", ""),
+                re.IGNORECASE | re.MULTILINE,
+            )
+            unique_provisions = list(dict.fromkeys((kind.title(), number) for kind, number in provision_matches))
+            if len(unique_provisions) > 1 and len({kind for kind, _ in unique_provisions}) == 1:
+                kind = unique_provisions[0][0]
+                provision_numbers = ", ".join(number for _, number in unique_provisions[:8])
+                sec_label = f"{kind}s {provision_numbers}"
+            page_start = chunk.get("page_start")
+            page_end = chunk.get("page_end")
+            if page_start is None or page_end is None:
+                pages_str = "Source page not identified in TXT extract"
+            else:
+                pages_str = f"Page {page_start}" if page_start == page_end else f"Pages {page_start}-{page_end}"
             source_url = chunk.get("source_url", "")
             version = chunk.get("version_or_year", "")
 
@@ -70,10 +86,11 @@ class ContextBuilder:
                 "jurisdiction": jurisdiction,
                 "documentType": chunk.get("document_type", "statute"),
                 "section": sec_label,
-                "pageNumber": page_start,
+                "pageNumber": page_start if page_start is not None else "Not available in TXT extract",
                 "publicationDate": version or "Verified Gazette",
                 "originalLanguage": chunk.get("language", "en"),
                 "sourceUrl": source_url,
+                "sourcePdfRef": chunk.get("source_pdf_ref", ""),
                 "verificationStatus": "verified_gazette" if source_url else "statutory_record",
                 "retrievalScore": chunk.get("rerank_score", chunk.get("rrf_score", 0.0)),
             })

@@ -57,6 +57,12 @@ class LegalReranker:
 
             boosts = {}
 
+            # Keep questionable extracts available for review, but reduce their
+            # rank so clean passages win when otherwise comparable.
+            if str(item.get("text_quality", "")).lower() in {"check", "needs_review", "low"}:
+                score -= 0.10
+                boosts["text_quality_warning"] = -0.10
+
             # 1. Exact Section Number Match Boost
             if extracted_sections:
                 for es in extracted_sections:

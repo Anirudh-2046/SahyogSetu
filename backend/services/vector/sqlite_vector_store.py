@@ -8,6 +8,7 @@ metadata filtering on jurisdiction, language, document type, and statutory provi
 import os
 import sqlite3
 import logging
+from contextlib import contextmanager
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 import numpy as np
@@ -27,10 +28,15 @@ class PersistentSqliteVectorStore(VectorStoreBase):
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self.initialize()
 
-    def _get_connection(self) -> sqlite3.Connection:
+    @contextmanager
+    def _get_connection(self):
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
-        return conn
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def initialize(self) -> None:
         """Creates tables and indices for vector chunks and document registry."""
@@ -59,6 +65,7 @@ class PersistentSqliteVectorStore(VectorStoreBase):
                     page_end INTEGER,
                     source_url TEXT,
                     version_or_year TEXT,
+                    source_pdf_ref TEXT,
                     date_retrieved TEXT,
                     date_audited TEXT,
                     text_quality TEXT,
@@ -94,6 +101,10 @@ class PersistentSqliteVectorStore(VectorStoreBase):
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_chunks_language ON document_chunks(language);")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_chunks_section ON document_chunks(section);")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_chunks_hash ON document_chunks(content_hash);")
+            # Safe additive migration for existing local vector databases.
+            existing_columns = {row[1] for row in cursor.execute("PRAGMA table_info(document_chunks)").fetchall()}
+            if "source_pdf_ref" not in existing_columns:
+                cursor.execute("ALTER TABLE document_chunks ADD COLUMN source_pdf_ref TEXT")
             conn.commit()
 
         logger.info("Initialized PersistentSqliteVectorStore at: %s", self.db_path)
@@ -135,6 +146,7 @@ class PersistentSqliteVectorStore(VectorStoreBase):
                 chunk.get("page_end", 1),
                 chunk.get("source_url", ""),
                 chunk.get("version_or_year", ""),
+                chunk.get("source_pdf_ref", ""),
                 chunk.get("date_retrieved", ""),
                 chunk.get("date_audited", ""),
                 chunk.get("text_quality", "ok"),
@@ -169,10 +181,10 @@ class PersistentSqliteVectorStore(VectorStoreBase):
                     chunk_id, doc_id, document_title, document_type, issuing_body,
                     jurisdiction, state, language, detected_language, chapter,
                     section, subsection, rule, clause, schedule, page_start, page_end,
-                    source_url, version_or_year, date_retrieved, date_audited,
+                    source_url, version_or_year, source_pdf_ref, date_retrieved, date_audited,
                     text_quality, extraction_method, chunk_text, embed_text,
                     content_hash, embedding_blob, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, records_to_insert)
 
             # Update indexed_documents registry
@@ -208,7 +220,7 @@ class PersistentSqliteVectorStore(VectorStoreBase):
             SELECT chunk_id, doc_id, document_title, document_type, issuing_body,
                    jurisdiction, state, language, detected_language, chapter,
                    section, subsection, rule, clause, schedule, page_start, page_end,
-                   source_url, version_or_year, text_quality, extraction_method,
+                   source_url, version_or_year, source_pdf_ref, text_quality, extraction_method,
                    chunk_text, embed_text, content_hash, embedding_blob
             FROM document_chunks
         """
@@ -277,6 +289,7 @@ class PersistentSqliteVectorStore(VectorStoreBase):
                 "page_end": row["page_end"],
                 "source_url": row["source_url"],
                 "version_or_year": row["version_or_year"],
+                "source_pdf_ref": row["source_pdf_ref"],
                 "text_quality": row["text_quality"],
                 "extraction_method": row["extraction_method"],
                 "chunk_text": row["chunk_text"],
@@ -296,7 +309,7 @@ class PersistentSqliteVectorStore(VectorStoreBase):
                 SELECT chunk_id, doc_id, document_title, document_type, issuing_body,
                        jurisdiction, state, language, detected_language, chapter,
                        section, subsection, rule, clause, schedule, page_start, page_end,
-                       source_url, version_or_year, text_quality, extraction_method,
+                       source_url, version_or_year, source_pdf_ref, text_quality, extraction_method,
                        chunk_text, embed_text, content_hash
                 FROM document_chunks
                 WHERE chunk_id = ?

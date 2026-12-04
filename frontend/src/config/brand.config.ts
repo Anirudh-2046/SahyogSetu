@@ -49,7 +49,6 @@ export const BRAND_CONFIG: BrandConfig = {
     { id: "all", labelKey: "jurisdiction_all", code: "IND" },
     { id: "central", labelKey: "jurisdiction_central", code: "CENTRAL" },
     { id: "punjab", labelKey: "jurisdiction_punjab", code: "PB" },
-    { id: "haryana", labelKey: "jurisdiction_haryana", code: "HR" },
     { id: "jk", labelKey: "jurisdiction_jk", code: "JK" },
   ],
   disclaimer: {

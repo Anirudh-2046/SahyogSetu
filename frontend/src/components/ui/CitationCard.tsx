@@ -11,6 +11,9 @@ export interface CitationCardProps {
   documentVersion?: string;
   documentDate?: string;
   url?: string;
+  localPdfRef?: string;
+  sourceOrigin?: 'indexed_txt' | 'web';
+  textQuality?: string;
   verbatimExcerpt: string;
   translatedExcerpt?: string;
   plainExplanation?: string;
@@ -30,6 +33,9 @@ export const CitationCard: React.FC<CitationCardProps> = ({
   documentVersion,
   documentDate,
   url,
+  localPdfRef,
+  sourceOrigin,
+  textQuality,
   verbatimExcerpt,
   translatedExcerpt,
   plainExplanation,
@@ -152,7 +158,7 @@ export const CitationCard: React.FC<CitationCardProps> = ({
             }}
           >
             <CheckCircle2 size={12} aria-hidden="true" />
-            Official Gazette
+            {sourceOrigin === 'indexed_txt' ? 'Indexed source text' : 'Official Gazette'}
           </span>
         )}
       </div>
@@ -229,6 +235,20 @@ export const CitationCard: React.FC<CitationCardProps> = ({
             ({documentVersion})
           </span>
         )}
+        {textQuality && textQuality !== 'ok' && (
+          <span
+            style={{
+              fontSize: '10px',
+              color: 'var(--state-warn-text)',
+              backgroundColor: 'var(--state-warn-bg)',
+              border: '1px solid var(--state-warn-border)',
+              borderRadius: 'var(--radius-sm)',
+              padding: '2px 6px',
+            }}
+          >
+            Text extract needs review
+          </span>
+        )}
       </div>
 
       {/* 3. Outdated Source Warning Alert */}
@@ -280,7 +300,7 @@ export const CitationCard: React.FC<CitationCardProps> = ({
           }}
         >
           <Scale size={13} aria-hidden="true" />
-          <span>Original Legal Source Text (Statutory Gazette)</span>
+          <span>{sourceOrigin === 'indexed_txt' ? 'Retrieved Source Text' : 'Original Legal Source Text (Statutory Gazette)'}</span>
         </div>
         <p
           style={{
@@ -295,6 +315,12 @@ export const CitationCard: React.FC<CitationCardProps> = ({
           "{verbatimExcerpt}"
         </p>
       </div>
+
+      {localPdfRef && (
+        <div style={{ fontSize: '11px', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
+          Original PDF reference: {localPdfRef}
+        </div>
+      )}
 
       {/* 5. Distinction Layer B: Translated Legal Text (if present) */}
       {translatedExcerpt && (

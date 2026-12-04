@@ -35,6 +35,112 @@ logger = logging.getLogger("sahyogsetu.rag.pipeline")
 class LegalRAGPipeline:
     """Executes end-to-end grounded legal assistance queries."""
 
+    def retrieve_for_generation(
+        self,
+        query: str,
+        user_language: str = "en",
+        user_jurisdiction: str = "all",
+    ) -> Dict[str, Any]:
+        """Retrieve and validate evidence without generating an answer."""
+        eff_lang = language_detector.resolve_priority_language(user_language, query)
+        lang_info = language_detector.detect(query, interface_language=eff_lang)
+        clean_query = lang_info["normalized_query"]
+        processed_q = query_processor.process_query(clean_query)
+        sections = processed_q.get("extracted_sections", [])
+        jur_info = jurisdiction_resolver.resolve(
+            query=clean_query,
+            user_jurisdiction=user_jurisdiction,
+            detected_intent=processed_q.get("detected_intent"),
+        )
+        target_jur = jur_info["resolved_jurisdiction"]
+        allowed_jurs = jur_info["allowed_jurisdictions"]
+        if jur_info["requires_clarification"]:
+            return {
+                "status": "clarification_required", "context": "", "sources": [],
+                "language": eff_lang, "jurisdiction": target_jur,
+                "allowed_jurisdictions": allowed_jurs,
+                "clarification_prompt": jur_info["clarification_prompt"],
+            }
+
+        # State-specific governance questions should not pick up MSCS-only Central
+        # rules unless the question itself identifies a multi-state society.
+        if target_jur in ("punjab", "jk", "haryana") and processed_q.get("detected_intent") in {
+            "cooperative_registration", "elections_governance", "dispute_arbitration",
+            "audit_inspection", "ots_waiver",
+        }:
+            has_multistate_scope = any(term in clean_query.lower() for term in (
+                "multi-state", "multi state", "multistate", "m.s.c.s", "mscs",
+            ))
+            if not has_multistate_scope:
+                allowed_jurs = [target_jur]
+
+        search_kw = processed_q.get("search_keywords", [])
+        dense_q = f"{clean_query} {' '.join(search_kw)}" if search_kw else clean_query
+        candidates = hybrid_search_engine.search(
+            query=clean_query,
+            query_vector=embedding_service.generate_embedding(dense_q),
+            allowed_jurisdictions=allowed_jurs,
+            extracted_sections=sections,
+            search_tokens=search_kw,
+            top_k=15,
+        )
+        ranked = legal_reranker.rerank(
+            candidates=candidates,
+            query=dense_q,
+            target_jurisdiction=target_jur,
+            extracted_sections=sections,
+            detected_intent=processed_q.get("detected_intent"),
+            top_k=5,
+        )
+
+        unsupported = not ranked
+        if sections and ranked:
+            matching_section = any(str(c.get("section") or "").strip() in sections for c in ranked)
+            # An explicit section question must retrieve that section; nearby generic
+            # chunks are not enough to justify a legal answer.
+            unsupported = not matching_section
+        elif ranked:
+            boosts = ranked[0].get("rerank_boosts", {})
+            unsupported = boosts.get("intent_alignment", 0.0) == 0.0 and boosts.get("query_token_overlap", 0.0) < 0.05
+        if unsupported:
+            return {
+                "status": "no_evidence", "context": "", "sources": [],
+                "language": eff_lang, "jurisdiction": target_jur,
+                "allowed_jurisdictions": allowed_jurs,
+            }
+
+        context, initial_sources = context_builder.build_context(ranked)
+        sources = citation_validator.validate_citations(initial_sources, ranked)
+        for source, initial in zip(sources, initial_sources):
+            source["localPdfRef"] = initial.get("sourcePdfRef", "")
+            matching = next((c for c in ranked if c.get("document_title") == source.get("title") and (
+                str(c.get("page_start")) == str(source.get("pageNumber"))
+                or (c.get("page_start") is None and source.get("pageNumber") == "Not available in TXT extract")
+            )), None)
+            if matching:
+                source["docId"] = matching.get("doc_id", "")
+                source["verbatimExcerpt"] = matching.get("chunk_text", "")[:700]
+                source["plainExplanation"] = "Retrieved passage from the indexed TXT text of the referenced source document."
+                source["documentVersion"] = matching.get("version_or_year", "")
+                source["page"] = source.get("pageNumber", "Not available in TXT extract")
+                source["issuingBody"] = source.get("authority", "Government Authority")
+                source["url"] = source.get("sourceUrl") or ""
+                source["documentDate"] = source.get("publicationDate", "")
+                source["textQuality"] = matching.get("text_quality", "ok")
+                if source["localPdfRef"]:
+                    source["sourceOrigin"] = "indexed_txt"
+        return {
+            "status": "retrieved", "context": context, "sources": sources,
+            "language": eff_lang, "jurisdiction": target_jur,
+            "allowed_jurisdictions": allowed_jurs,
+            "retrieval_telemetry": {
+                "totalChunksRetrieved": len(ranked),
+                "topRetrievalScore": ranked[0].get("rerank_score", 0.0),
+                "targetJurisdiction": target_jur,
+                "allowedJurisdictions": allowed_jurs,
+            },
+        }
+
     def run_sync(
         self,
         query: str,

@@ -126,7 +126,7 @@ class HybridSearchEngine:
             SELECT chunk_id, doc_id, document_title, document_type, issuing_body,
                    jurisdiction, state, language, detected_language, chapter,
                    section, subsection, rule, clause, schedule, page_start, page_end,
-                   source_url, version_or_year, text_quality, extraction_method,
+                   source_url, version_or_year, source_pdf_ref, text_quality, extraction_method,
                    chunk_text, embed_text, content_hash
             FROM document_chunks
         """

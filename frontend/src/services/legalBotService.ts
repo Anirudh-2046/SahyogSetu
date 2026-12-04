@@ -33,6 +33,8 @@ export interface Citation {
   isOutdated?: boolean;
   outdatedNote?: string;
   localPdfRef?: string;
+  sourceOrigin?: 'indexed_txt' | 'web';
+  textQuality?: string;
 }
 
 export interface AssistantResponse {

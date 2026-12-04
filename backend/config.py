@@ -68,6 +68,10 @@ class Settings:
     GEMINI_TIMEOUT_SECONDS: float = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "25.0"))
     CHAT_ANSWER_MODE: str = os.getenv("CHAT_ANSWER_MODE", "gemini_web").strip().lower()
 
+    # Optional secondary text-generation provider. Gemini remains primary.
+    GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "").strip()
+    GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
+
     @property
     def is_bhashini_configured(self) -> bool:
         return bool(self.BHASHINI_USER_ID and self.BHASHINI_API_KEY and self.BHASHINI_INFERENCE_KEY)
@@ -75,6 +79,10 @@ class Settings:
     @property
     def is_gemini_configured(self) -> bool:
         return bool(os.getenv("GEMINI_API_KEY", self.GEMINI_API_KEY).strip())
+
+    @property
+    def is_groq_configured(self) -> bool:
+        return bool(os.getenv("GROQ_API_KEY", self.GROQ_API_KEY).strip())
 
     def validate_environment(self, strict: bool = False) -> dict:
         """

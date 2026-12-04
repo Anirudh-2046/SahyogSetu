@@ -1,0 +1,152 @@
+SOURCE: Sample by-laws (Central Registrar).pdf
+JURISDICTION: Central (Ministry of Cooperation, Office of Central Registrar of Cooperative Societies)
+CIRCULAR NO.: L-11012/06/2023-L&M (Dated 16th October, 2023)
+====================================================================
+
+[Page 1]
+No. L-11012/06/2023-L&M
+Government of India, Ministry of Cooperation
+Office of Central Registrar of Cooperative Societies
+Atal Akshay Urja Bhawan, New Delhi
+Dated 16th October, 2023
+
+CIRCULAR
+Subject: Templates of bye-laws - reg.
+
+The Multi-State Cooperative Societies (MSCS) (Amendment) Act, 2023 has been notified vide gazette notification dated 03.08.2023 and the MSCS Amendment Rules, 2023 have been notified vide gazette notification dated 04.08.2023.
+2. In view of the above, it is imperative for all Multi-State Cooperative Societies to amend their existing bye-laws to bring them consistent with the amended Act & Rules. To facilitate this process, three templates of bye-laws for different types of MSCSs, namely Credit (including multi-purpose having credit & thrift activity), Non-Credit, and Federal Multi-State Cooperative Societies have been prepared and enclosed. These may serve as reference points.
+3. You are, therefore, requested to kindly initiate the process of amending bye-laws and submit amendment proposal through the CRCS portal (https://crcs.gov.in/) within six months.
+This issues with the approval of Central Registrar of Cooperative Societies.
+(Nisha Sagar), Assistant Commissioner (Cooperation)
+
+====================================================================
+PART 1: DRAFT BYE-LAWS FOR FEDERAL CO-OPERATIVES (Pages 2 - 19)
+====================================================================
+
+[Page 2 - 3]
+NOTE: These Bye-laws are a representative sample and guide to frame bye-laws of a Multi-State Cooperative Society consistent with the MSCS Act, 2002 and MSCS Rules, 2002.
+
+1. Name and area of operation [Sections 5(1)(b) and 10 of MSCS Act, 2002 & Rule 3(1), and Rule 8 of MSCS Rules, 2002]:
+(a) Name: [Name] Limited.
+(b) Principal place of business / registered office at [Full address] and e-mail address. Changes to address/e-mail must be notified to Central Registrar within 15 days, published in local newspaper, and made by bye-law amendment under Section 11.
+(c) Common seal kept in safe custody of authorised Officer.
+(d) Area of operation confined to specified States/UTs.
+(e) Body corporate which shall sue and be sued in its name.
+
+2. Definitions [Section 3 of MSCS Act, 2002 & Rule 2 of MSCS Rules, 2002]:
+Defines: Act, Area of Operation, Authority (Co-operative Election Authority u/s 45), Board, Bye-laws, Central Registrar (Art. 243-ZH(f) & Sec. 4(1)), Chief Executive, Co-operative Bank, Co-operative Ombudsman (Sec. 85A), Co-operative Society, Co-operative Principles (First Schedule), Deposit Insurance Corporation, Defaulter, Delegate, Federal Cooperative (membership available only to a cooperative society or MSCS), Financial Year (ending 31st March), General Body, General Meeting, Member, Multi-State Co-operative Society, Nominal or Associate Member, Officer, Rules, Reserve Bank.
+
+[Page 4 - 5]
+3. Objects and functions [Sections 5(1)(a) and 5(1)(b)]:
+(a) Principal object: promote interests of all Members in specified States/UTs for social and economic betterment through self-help and mutual aid.
+(b) Functions: specified activities per objects.
+(c) The society shall not indulge in any credit/ deposit related functions.
+
+4. Functions of Federal Co-operative [Sections 23, 24 & 25(2) & Rule 12]:
+Facilitate voluntary formation and democratic functioning of cooperative societies; ensure compliance with cooperative principles; make policies; provide training, education, data-based information; research and perspective development plans; promote harmonious relations; help settle disputes among member cooperatives; undertake business services; management development; code of conduct; viability norms; legal aid/advice; self-help organization; market information system, logo/brand promotion, quality control, and technology upgradation.
+Note: No individual person shall be eligible for admission as a member of a federal cooperative.
+
+5. Membership [Sections 25, 26, 28 & Rule 11]:
+(a) Categories: (i) Ordinary Members, (ii) Nominal or Associate Members.
+(b) Ordinary Members: Any Multi-State Co-operative Society or co-operative Society; Central Government; State Government; NCDC; Government corporation; Government company; or permitted class/association of persons. No individual person is eligible for a federal cooperative. Rights exercisable only after paying all dues or availing minimum product/services.
+
+6. Nominal or Associate Member [Section 26]:
+Admitted on payment of fee. No interest in management, no right to vote, contest Board elections, or participate in General Body meetings. Can be issued non-voting shares.
+
+7. Application for admission [Rule 11]: Approved by Board in prescribed form with minimum share value deposit.
+
+[Page 6 - 7]
+8. Disposal of application [Section 25(3 to 5)]: Disposed within 4 months of receipt; communicated within 15 days of decision.
+9. Authorised share capital [Sections 25 & 33]: Individual/member shareholding capped at not exceeding one-fifth (20%) of total share capital, subject to Section 33 exceptions.
+10. Conversion of shares: Board may approve conversion into other denominations or consolidation of partly paid shares.
+11. Disqualification of membership [Section 29]: (i) Business in conflict/competitive with society; (ii) Fails to use minimum level of products/services for two consecutive years; (iii) Fails to attend three consecutive general meetings without condonation; (iv) Default in payment of dues.
+12. Cessation of membership [Sections 29 & 30]: Cancellation of registration of member society, transfer of all shares, expulsion by General Body, or incurring disqualification.
+13. Withdrawal from membership [Section 10(2)(g)]: Permitted after specified years with at least 3 months' notice and Board approval.
+14. Expulsion of Members [Sections 28 & 30]: By General Body resolution passed by 2/3rd majority present and voting for continuous default of 1 year or conflicting activity, after reasonable opportunity of representation. Ineligible for re-admission for 3 years.
+15. Rights of Members [Sections 28, 31(d) & Rules 17, 22]: One vote (no proxy; member societies vote via Board-appointed representative); receive notice; attend/participate in General Body; participate in elections; inspect records and obtain certified copies on fee payment.
+
+[Page 8]
+16. Share subscription: Minimum shares subscribed; allotment, transfer, redemption at face value.
+17. Redemption of shares [Section 35(2)]: By authorities u/s 25 subject to Section 33.
+18. Share certificate: Issued gratis, signed by Chairman/authorised Director and Chief Executive with society's seal.
+19. Transfer of shares [Sections 33 & 34]: After holding for at least 1 year to another approved Member upon registration and fee payment. Duplicate issued on evidence/indemnity.
+20. Nomination: Member may nominate person to receive interest after death (Board approval required if nominee is society employee).
+21. Lien on Shares and Dividends: First and paramount lien for moneys due; right of set-off.
+22. Capital and Funds [Sections 10(m) & 67]: Admission fee, share capital, loans/overdrafts from financial institutions/NCDC, government grants/subsidies/equity, donations, member contributions, profit.
+23. Maximum Borrowing Limit [Section 67]: Shall not exceed multiples determined by Central Government of (subscribed share capital + accumulated reserves - accumulated losses).
+
+[Page 9 - 10]
+24. Constitution of a General Body [Section 38]: Final authority vests in General Body. Each member-society represented by one delegate.
+25. Smaller General Body [Section 38(1) & Rule 13(2)]: Permitted if membership exceeds 1000. Delegate must be Chairman/President, Chief Executive, or authorised Board Member (or Administrator). Term of delegate: 5 years. Delegates of societies that are members for less than 30 days or are defaulters (after 30 days' notice) cannot vote or contest.
+26. Annual General Meeting (AGM) & Powers of General Body [Section 39(1) & Rules 6(ix), 13(1)]: Held within 6 months of close of financial year at principal place of business to consider audited accounts, audit/annual reports, compliance report, disposal of net profits, auditor appointment/remuneration, operational deficit, reserves, annual budget, perspective/operational plans, subsidiary reports, expulsion of members, disclosure of employee-relatives of Board/CE, bye-law amendments, code of conduct, election/removal of Board members, and loans/credit to directors/relatives.
+27. Special General Meeting [Section 40(1) & Rule 15(2)]: Called by CE on Board direction, or within 1 month of requisition from Central Registrar or requisite % of members.
+28. Notice for Meetings [Rule 15]: AGM: not less than 14 days' written notice (with audited balance sheet, P&L, auditor's report, Board report). Special GM: not less than 7 days' written notice.
+29. Quorum of meeting [Section 11(2) & Rule 16]: At least 1/5th of total members/delegates. If not present within half an hour, adjourned for half an hour (or within 7 days) where quorum is not required.
+
+[Page 11 - 14]
+30. Board of Directors [Sections 41 & 50]: Elected by General Body; max 21 directors (excluding functional directors and max 2 co-opted directors). Must include 1 SC/ST member and 2 women if society has individual members from such categories. CE and Functional Directors are ex-officio members.
+31. Meetings of the Board [Section 50]: At least once every quarter. Convened by CE at instance of Chairperson/President, or on requisition of Vice-Chairperson/Member (if Chairperson fails), or requisition of at least 50% of Board members. Quorum: 1/3rd of total elected directors.
+32. Term of Board [Sections 45-J(5) & 48(2)]: 5 years from date of election. Casual vacancies up to 1/3rd filled by Board nomination (if remaining term is less than half of original term); exceeding 1/3rd filled by elections.
+33. Powers & Functions of Board [Section 49]: Admit members, elect Chairman/Vice-Chairman, convene GM, set goals, appoint/remove CE, transparent competitive recruitment of employees, place annual accounts/reports, acquire/dispose immovable property, approve budgets, recommend profit distribution, raise funds, approve auditor panel, constitute committees.
+34-35. Committees of the Board [Section 53]: Executive Committee; mandatory (i) Audit and Ethics Committee, and (ii) Committee on prevention of sexual harassment at workplace.
+36-37. Chairperson/President & Vice-Chairperson/Vice-President [Sections 49(2)(aa), 45J(5) & Rule 6(ii)]: Elected by Board; term co-terminus with Board; presides over meetings; holds casting vote.
+38. Functional Directors [Section 41(5)]: Whole-time employees appointed by Board; members of Board.
+39-40. Chief Executive [Sections 51 & 52 & Rules 6(ii), 22]: Appointed by Board; member of all committees; manages day-to-day administration, funds, records, correspondence, legal suits, employee control, and signs meeting proceedings.
+41-41B. Elections [Section 45 & Rules 19-I, 19-J]: Chairperson & CE must inform Co-operative Election Authority 6 months before expiry of Board term. Society bears election expenses. Only active members eligible to contest.
+
+[Page 15 - 19]
+42. Co-operative Information Officer [Section 106(1) & Rule 35]: Designated to provide information to members on society affairs/management within disclosure norms.
+43. Disposal of net profit [Sections 62(2), 63, 63-A & 91]:
+(i) At least 25% to reserve fund;
+(ii) 1% annually to Central Government co-operative education fund;
+(iii) At least 10% to reserve fund for unforeseen losses;
+(iv) If in profit for preceding 3 financial years, 1% of net profits or Rs. 1 crore (whichever is less) to Central Government Co-operative Rehabilitation, Reconstruction and Development Fund.
+Balance usable for member dividend, member privileges, education fund, charitable/cooperative donations (u/s 2 Charitable Endowment Act 1890), and employee ex-gratia.
+44. Investment of funds [Section 64]: Co-operative/State/Land Development/Central Co-op Banks; Central/State Govt or PSU/guaranteed securities; shares/securities of other MSCS/co-op societies; subsidiary or same-line-of-business institutions; scheduled/nationalised banks; or as determined by Central Govt.
+45. Reserve Fund [Rule 24(4)]: Admission/entrance/nominal fees, forfeited shares/dividends, and donations carried to Reserve Fund.
+46. Dividend [Section 63(2) & Rules 6(iv), 24]: Paid to registered shareholders on last day of year; undrawn dividend forfeited after 3 years to reserve fund; patronage bonus per bye-laws.
+47. Accounts and Records [Sections 73(6), 108, 109 & Rule 27]: Maintained per Central Registrar/RBI norms; ICAI accounting/auditing standards apply until Central Govt specifies standards.
+48. Audit [Sections 70, 70A & 73]: Annual audit by auditor appointed at AGM from Central Registrar panel; audit report submitted within 6 months of financial year close; concurrent audit applicable if meeting Section 70A thresholds.
+49. Filing of Annual Returns [Section 120]: Filed within 6 months of accounting year closure (annual report with non-unanimous Board decisions, audited accounts, surplus disposal plan, bye-law amendments, GM/election declaration, employee-relative disclosures, related party transactions).
+50. Minutes [Section 110 & Rule 18]: Entered within 30 days of meeting conclusion in consecutively numbered books.
+51-53. Settlement of Disputes [Section 84], Limitations [Section 85], Miscellaneous [Sections 15 & 85-A]: Arbitration per Act/Rules; Act/Rules prevail over bye-laws in conflict; mandatory compliance with Co-operative Ombudsman directions.
+54-55. Service Rules & Contributory Provident Fund [Sections 27, 69, 42 & Rules 6(v), 26]: Board formulates service rules; CPF maintained per EPF Act, 1952.
+56. Amendment to Bye-laws [Sections 11(1)-(3)]: Passed by General Body with quorum by at least 2/3rd vote of members present, with at least 15 clear days' prior notice; effective upon registration by Central Registrar.
+
+====================================================================
+PART 2: BYE-LAWS OF THRIFT & CREDIT / MULTI-PURPOSE (INCLUDING THRIFT & CREDIT) MSCS (Pages 20 - 39)
+====================================================================
+[Contains identical structural clauses 1-2, 5-14, 16-20, 22, 25-33, 35-42, 45-57 as Part 1 above, with the following specific Thrift & Credit / Individual Membership provisions:]
+
+- Clause 3 (Objects & Functions): Does NOT contain the restriction prohibiting credit/deposit functions.
+- Clause 4 (Membership): Includes "An individual, competent to contract under section 11 of the Indian Contract Act, 1872" in addition to societies, governments, NCDC, and corporations.
+- Clause 11 (Cessation of membership): Includes "resignation or death of the Member".
+- Clause 15 (Liability - Sections 36 & 37): Liability of past member or estate of deceased member for society debts continues for 2 years from cessation/death (or until completion of liquidation proceedings if wound up within 2 years).
+- Clause 21 (Death of a shareholder - Sections 36 & 37(2)): Society pays value of interest to nominee within 6 months of death (or to legal heir/representative on indemnity bond in absence of nomination).
+- Clause 22 (Lien): Extends lien to "shares, dividends and deposits".
+- Clause 23-24 (Capital, Deposits & Borrowing Limit): Permits raising "Deposits from voting members". Total deposits from voting members and loans received cannot exceed Central Govt prescribed multiples of (subscribed share capital + accumulated reserves - accumulated losses).
+- Clause 31 (Board of Directors): Max 21 directors excluding co-opted directors.
+- Clause 34(p) (Powers of Board): Includes power "To sanction loans to the Members (applicable to credit societies only)".
+- Clause 40(xxii) (Chief Executive): Subject to "fit and proper" criteria issued by Central Government for thrift and credit societies.
+- Clause 43 (Deposits - Sections 10(k) & 20): Received from voting Members within MSCS Act/Rules/prudential norms and RBI directives (for banks) across current, savings, fixed, recurring, and cumulative schemes.
+- Clause 44 (Linking of Shareholding with Loan Limits): Specifies minimum % shareholding required by borrowers for (a) unsecured borrowings, (b) borrowings against tangible securities, and (c) small-scale industrial units.
+- Clause 45(b) (Disposal of net profit balance): Education fund contribution capped between 5% and 10%; charitable/cooperative donation capped at 5%.
+- Clause 50(c) (Audit): Note specifying that for MSCS with deposits above Rs. 500 crore or non-credit turnover above Rs. 500 crore, auditor must be appointed from Central Registrar's approved panel.
+- Clause 58 (Prudential norms - Section 7(2) & Rule 11A):
+  (a) Must follow Central Govt prudential norms (minimum paid-up/authorised capital, capital tiers, CAR/risk weightage, liquidity buffers, individual/group/sectoral exposure limits, branch expansion, disclosures).
+  (b) Restrictions on grant of loans:
+      (1) No loans/advances against security of society's own shares.
+      (2) Total loans granted to Board members and their relatives outstanding at any time shall not exceed 10% of total loans granted and outstanding against all members.
+      (3) No direct/indirect financial assistance for purchase/subscription of shares in the society.
+- Clause 59 (Amendment to Bye-laws): Same 2/3rd majority and 15 clear days' notice requirement.
+
+====================================================================
+PART 3: BYE-LAWS OF NON-CREDIT MULTI-STATE CO-OPERATIVE SOCIETY (Pages 40 - 58)
+====================================================================
+[Contains identical structural clauses as Part 1 & Part 2 above, tailored for Non-Credit societies:]
+- Clause 3(c): Explicitly states "The society shall not indulge in any credit/ deposit related functions."
+- Clause 4(b)(ii)(a): Allows individuals competent to contract under Section 11 of the Indian Contract Act, 1872 as Ordinary Members (unlike Federal Cooperatives).
+- Clauses 15 & 21: Includes 2-year past/deceased member liability (Sections 36 & 37) and 6-month payout on death of shareholder.
+- Clauses 22-24: Lien on shares and dividends; excludes deposits from voting members in Capital/Funds and Maximum Borrowing Limit.
+- Excludes Thrift & Credit specific clauses (Deposits, Linking of Shareholding with Loan Limits, and Section 7(2) Prudential Norms).
+- Clauses 43-56: Correspond to Profit Disposal, Investment, Reserve Fund, Dividend, Accounts/Audit/Returns, Minutes, Disputes, Limitations, Miscellaneous, Service Rules, CPF, and Amendment to Bye-laws.

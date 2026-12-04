@@ -174,11 +174,12 @@ def test_grounded_response_and_citations_via_chat_api():
             )
             assert resp.status_code == 200
             data = resp.json()["response"]
-            assert data["source_provenance"] == "WEB_GROUNDED_GEMINI"
-            assert data["groundingStatus"] == "WEB_GROUNDED"
+            assert data["source_provenance"] == "HYBRID_RAG_WEB_GEMINI"
+            assert data["groundingStatus"] == "HYBRID_RAG_WEB_GEMINI"
             assert data["uncertainty"]["status"] == "none"
-            assert len(data["citations"]) == 2
-            assert data["citations"][0]["url"] == "https://cooperation.gov.in/mscs-act-2002"
+            assert len(data["citations"]) >= 2
+            assert any(c.get("url") == "https://cooperation.gov.in/mscs-act-2002" for c in data["citations"])
+            assert data["retrievalTelemetry"]["localSourceCount"] > 0
             assert data["retrievalTelemetry"]["webSearchUsed"] is True
     print("PASS: test_grounded_response_and_citations_via_chat_api")
 
@@ -249,7 +250,8 @@ def test_mode_switching_rag_and_hybrid():
                 )
             )
             assert res_hybrid["source_provenance"] == "HYBRID_RAG_WEB_GEMINI"
-            assert len(res_hybrid["citations"]) == 1
+            assert len(res_hybrid["citations"]) >= 1
+            assert res_hybrid["retrievalTelemetry"]["localSourceCount"] > 0
     print("PASS: test_mode_switching_rag_and_hybrid")
 
 

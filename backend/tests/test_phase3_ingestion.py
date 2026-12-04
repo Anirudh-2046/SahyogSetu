@@ -306,6 +306,10 @@ def run_phase3_tests():
     # 15. Incremental Ingestion
     # -------------------------------------------------------------------------
     print("\n[Test 15] Incremental Ingestion (Skip Unchanged Docs)...", flush=True)
+    # Establish a baseline: incremental ingestion only skips a document that is indexed.
+    initial_res = ingestion_service.ingest_document("mscs_act_2002_amendment_2023", force=True)
+    assert initial_res["status"] == "indexed", initial_res
+    assert initial_res.get("chunks_count", 0) > 0, initial_res
     # Re-ingesting test doc with force=False should recognize it's already indexed
     inc_res = ingestion_service.ingest_document("mscs_act_2002_amendment_2023", force=False)
     assert inc_res["status"] == "indexed"

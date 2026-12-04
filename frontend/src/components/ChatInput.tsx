@@ -301,7 +301,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               >
                 <option value="all">{t.jurisdictionAll}</option>
                 <option value="central">{t.jurisdictionCentral}</option>
-                <option value="haryana">{t.jurisdictionHaryana}</option>
                 <option value="jk">{t.jurisdictionJK}</option>
                 <option value="punjab">{t.jurisdictionPunjab}</option>
               </select>

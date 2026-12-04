@@ -109,6 +109,18 @@ def create_app() -> FastAPI:
 
         logger.info("Initializing SahyogSetu database and verifying tables...")
         init_db()
+        try:
+            from .services.ingestion.clean_text_corpus import index_clean_text_corpus
+            indexing = index_clean_text_corpus()
+            logger.info(
+                "Clean TXT knowledge-base index ready: documents_indexed=%d chunks_inserted=%d documents_already_indexed=%d",
+                indexing["documents_indexed"],
+                indexing["chunks_inserted"],
+                indexing["documents_already_indexed"],
+            )
+        except Exception as exc:
+            logger.exception("Clean TXT knowledge-base indexing failed; refusing to start without a verified index")
+            raise RuntimeError("Unable to initialize the reviewed clean TXT knowledge base") from exc
         logger.info("SahyogSetu Backend API (%s) initialized successfully in %s mode.", settings.APP_VERSION, settings.APP_ENV)
 
     return app

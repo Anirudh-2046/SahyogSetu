@@ -330,7 +330,6 @@ export const Header: React.FC<HeaderProps> = ({
               <option value="all">{t.jurisdictionAll}</option>
               <option value="central">{t.jurisdictionCentral}</option>
               <option value="punjab">{t.jurisdictionPunjab}</option>
-              <option value="haryana">{t.jurisdictionHaryana}</option>
               <option value="jk">{t.jurisdictionJK}</option>
             </select>
           </div>

@@ -141,7 +141,6 @@ export const TopicsHub: React.FC<TopicsHubProps> = ({
   const jurisdictions = [
     { id: 'all', label: 'All Regions / ਕੇਂਦਰ / भारत' },
     { id: 'punjab', label: 'Punjab / ਪੰਜਾਬ' },
-    { id: 'haryana', label: 'Haryana / हरियाणा' },
     { id: 'jk', label: 'Jammu & Kashmir / जम्मू-कश्मीर' },
   ];
 
