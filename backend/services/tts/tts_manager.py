@@ -2,7 +2,7 @@
 SahyogSetu Multilingual TTS Manager
 Coordinates speech synthesis with:
 1. Script and language verification
-2. Strict non-deceptive dialect handling for Dogri (doi) and Haryanvi (bgc)
+2. Strict non-deceptive dialect handling for Dogri (doi)
 3. Fallback hierarchy
 4. SHA-256 caching and temporary storage
 5. Provider fault isolation
@@ -62,16 +62,7 @@ SUPPORTED_LANGUAGE_METADATA = {
         "status": "credential_dependent",
         "notes": "Supported natively via Bhashini & AI4Bharat. When unconfigured, offers explicitly labelled Hindi audio.",
     },
-    "bgc": {
-        "name": "Haryanvi",
-        "native_name": "बागड़ी / हरियाणवी",
-        "script": "Devanagari",
-        "has_native_voice": False,
-        "primary_provider": "Explicit Hindi Alternative",
-        "fallback_provider": "English Alternative",
-        "status": "alternative_required",
-        "notes": "No validated Haryanvi neural voice model exists in standard providers. Offers explicitly labelled Hindi audio alternative while retaining Haryanvi text.",
-    },
+
 }
 
 class TTSManager:
@@ -154,7 +145,7 @@ class TTSManager:
     ) -> Dict[str, Any]:
         """
         Main entrypoint for speech generation with strict adherence to language ethics:
-        - Never silently converts Dogri or Haryanvi into unlabelled Hindi.
+        - Never silently converts Dogri into unlabelled Hindi.
         - Preserves user choice and transparency.
         - Applies SHA-256 caching (with bypass option for regeneration).
         """
@@ -167,36 +158,13 @@ class TTSManager:
 
         target_lang = language.lower().strip()
         if target_lang not in SUPPORTED_LANGUAGE_METADATA:
-            target_lang = "en"
+            return {"status": "unavailable", "requested_language": target_lang,
+                    "message": "Speech output is unavailable for this language."}
 
-        # ---------------------------------------------------------------------
-        # 1. SPECIAL DIALECT HANDLING: HARYANVI (bgc)
-        # ---------------------------------------------------------------------
-        if target_lang == "bgc":
-            if alternative_accepted in ["hi", "en"]:
-                actual_voice_lang = alternative_accepted
-                is_alternative = True
-                notice = (
-                    f"Playing an explicitly labelled { 'Hindi' if actual_voice_lang == 'hi' else 'English' } "
-                    f"audio alternative because a dedicated Haryanvi voice model is unavailable."
-                )
-            else:
-                return {
-                    "status": "alternative_offered",
-                    "requested_language": "bgc",
-                    "message": (
-                        "Dedicated Haryanvi neural voice model is currently unavailable across standard Indian speech providers. "
-                        "You can listen to an explicitly labelled Hindi audio alternative while retaining your Haryanvi text."
-                    ),
-                    "suggested_alternatives": [
-                        {"code": "hi", "label": "Listen in Hindi", "native_label": "हिन्दी में सुनें"},
-                        {"code": "en", "label": "Listen in English", "native_label": "Listen in English"},
-                    ],
-                }
         # ---------------------------------------------------------------------
         # 2. SPECIAL DIALECT HANDLING: DOGRI (doi)
         # ---------------------------------------------------------------------
-        elif target_lang == "doi":
+        if target_lang == "doi":
             # Attempt native Dogri via Bhashini or AI4Bharat first
             native_dogri_available = self.bhashini.is_configured() or self.ai4bharat.is_configured()
             if native_dogri_available:

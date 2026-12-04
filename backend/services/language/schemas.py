@@ -30,7 +30,7 @@ class TranslationResponse(BaseModel):
 # ---------------------------------------------------------------------------
 class ASRTranscribeRequest(BaseModel):
     audio_base64: str = Field(..., description="Base64 encoded audio bytes")
-    language: str = Field("hi", description="Spoken language code: en, hi, pa, doi, bgc")
+    language: str = Field("hi", description="Spoken language code: en, hi, pa, doi")
     audio_format: str = Field("wav", description="Audio format: wav, mp3, webm, ogg")
 
 class ASRTranscribeResponse(BaseModel):
@@ -58,7 +58,7 @@ class ASRCapabilitiesResponse(BaseModel):
 # ---------------------------------------------------------------------------
 class TTSGenerateRequest(BaseModel):
     text: str = Field(..., min_length=1, description="Text to synthesize")
-    language: str = Field("en", description="Target language code: en, hi, pa, doi, bgc")
+    language: str = Field("en", description="Target language code: en, hi, pa, doi")
     voice_gender: str = Field("female", description="female or male")
     response_id: Optional[str] = Field(None, description="Optional associated response ID")
     alternative_accepted: Optional[str] = Field(None, description="Alternative dialect accepted")

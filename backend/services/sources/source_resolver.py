@@ -32,6 +32,65 @@ logger = logging.getLogger("sahyogsetu.sources.resolver")
 class SourceResolver:
     """Orchestrates query resolution, legal knowledge retrieval, and citation verification."""
 
+    async def resolve_query_async(
+        self,
+        query: str,
+        language: str = "en",
+        jurisdiction: str = "all",
+        attached_doc: Optional[Dict[str, Any]] = None,
+        history: Optional[List[Dict[str, str]]] = None,
+        mode: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Async query resolution supporting configurable answer modes:
+        - 'gemini_web': Interim web-assisted Gemini + Google Search grounding.
+        - 'rag': Local statutory RAG pipeline + official knowledge catalog.
+        - 'hybrid' / 'combined': Local RAG first, falling back/augmenting with Gemini web grounding.
+        """
+        import os
+        from ...config import settings
+        from ..llm.gemini_web_service import gemini_web_service
+
+        q_clean = (query or "").strip()
+        target_lang = language_detector.resolve_priority_language(language, q_clean)
+        target_jur = jurisdiction.lower() if jurisdiction else "all"
+        effective_mode = (mode or os.getenv("CHAT_ANSWER_MODE", settings.CHAT_ANSWER_MODE)).strip().lower()
+
+        if effective_mode == "rag":
+            return self.resolve_query(
+                query=q_clean,
+                language=target_lang,
+                jurisdiction=target_jur,
+                attached_doc=attached_doc,
+            )
+
+        if effective_mode in ("hybrid", "combined"):
+            rag_res = self.resolve_query(
+                query=q_clean,
+                language=target_lang,
+                jurisdiction=target_jur,
+                attached_doc=attached_doc,
+            )
+            if rag_res.get("uncertainty", {}).get("status") == "verified" and rag_res.get("citations"):
+                return rag_res
+            return await gemini_web_service.generate_grounded_answer(
+                query=q_clean,
+                language=target_lang,
+                jurisdiction=target_jur,
+                history=history,
+                rag_context=rag_res.get("plainExplanation"),
+                mode_label="hybrid",
+            )
+
+        # Default interim mode: gemini_web
+        return await gemini_web_service.generate_grounded_answer(
+            query=q_clean,
+            language=target_lang,
+            jurisdiction=target_jur,
+            history=history,
+            mode_label="gemini_web",
+        )
+
     def resolve_query(
         self,
         query: str,

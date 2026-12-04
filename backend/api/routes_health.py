@@ -58,6 +58,12 @@ async def health_check():
             "status": "configured" if settings.is_bhashini_configured else "offline_fallback_active",
             "active_fallback": "Local harmonic synthesizers & browser speech active.",
         },
+        "gemini": {
+            "status": "configured" if settings.is_gemini_configured else "unconfigured",
+            "model": settings.GEMINI_MODEL,
+            "search_grounding_enabled": settings.GEMINI_ENABLE_SEARCH,
+            "answer_mode": settings.CHAT_ANSWER_MODE,
+        },
         "timestamp": datetime.now().isoformat(),
     }
 

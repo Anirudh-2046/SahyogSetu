@@ -33,10 +33,17 @@ async def handle_chat_query(req: ChatQueryRequest):
     if had_injection:
         logger.warning("Neutralized potential prompt injection attempt in conversation %s", conv_id)
 
-    # If conversation_id is provided, ensure thread exists or auto-create
+    # If conversation_id is provided, ensure thread exists or auto-create and load recent history
+    history = req.history or []
     if conv_id:
         try:
-            conversation_service.get_by_id(conv_id)
+            conv_data = conversation_service.get_with_messages(conv_id)
+            if not history:
+                history = [
+                    {"role": m.get("role", "user"), "content": m.get("content", "")}
+                    for m in conv_data.get("messages", [])[-6:]
+                    if m.get("content")
+                ]
         except EntityNotFoundException:
             # Auto-create conversation thread
             title = clean_query[:50] + ("..." if len(clean_query) > 50 else "")
@@ -47,28 +54,31 @@ async def handle_chat_query(req: ChatQueryRequest):
                 conv_id=conv_id,
             )
 
-    # 1. Execute full source resolution workflow
-    result = source_resolver.resolve_query(
+    # 1. Execute full source resolution workflow (supports gemini_web, rag, hybrid modes)
+    result = await source_resolver.resolve_query_async(
         query=clean_query,
         language=req.language,
         jurisdiction=req.jurisdiction,
         attached_doc=attached,
+        history=history,
+        mode=req.mode,
     )
 
-    # 2. Persist messages if conversation_id is active
-    if conv_id:
+    # 2. Persist messages if conversation_id is active and response is not an error
+    resolved_lang = result.get("language") or req.language
+    if conv_id and not result.get("isError"):
         conversation_service.add_message(
             conv_id=conv_id,
             role="user",
             content=clean_query,
-            language=req.language,
+            language=resolved_lang,
             metadata=attached,
         )
         conversation_service.add_message(
             conv_id=conv_id,
             role="assistant",
             content=result.get("summary", ""),
-            language=req.language,
+            language=resolved_lang,
             metadata=result,
             msg_id=result.get("id"),
         )

@@ -239,11 +239,10 @@ def run_phase11_tests() -> int:
         assert LANGUAGE_CAPABILITY_MATRIX["en"]["status"] == "SUPPORTED_AND_VALIDATED"
         assert LANGUAGE_CAPABILITY_MATRIX["hi"]["status"] == "SUPPORTED_WITH_LIMITATIONS"
         assert LANGUAGE_CAPABILITY_MATRIX["pa"]["status"] == "SUPPORTED_WITH_LIMITATIONS"
-        assert LANGUAGE_CAPABILITY_MATRIX["doi"]["status"] == "FALLBACK_AVAILABLE"
-        assert LANGUAGE_CAPABILITY_MATRIX["bgc"]["status"] == "FALLBACK_AVAILABLE"
-
-        assert LANGUAGE_CAPABILITY_MATRIX["bgc"]["asr_supported"] is False, "Haryanvi ASR must not be claimed as supported"
-        assert LANGUAGE_CAPABILITY_MATRIX["bgc"]["tts_supported"] is False, "Haryanvi TTS must not be claimed as supported"
+        assert LANGUAGE_CAPABILITY_MATRIX["doi"]["status"] == "TEXT_ONLY"
+        assert LANGUAGE_CAPABILITY_MATRIX["doi"]["asr_supported"] is False
+        assert LANGUAGE_CAPABILITY_MATRIX["doi"]["tts_supported"] is False
+        assert set(LANGUAGE_CAPABILITY_MATRIX) == {"en", "hi", "pa", "doi"}
 
         print("  -> Passed: Language capability matrix honestly designates verified vs fallback tiers.", flush=True)
         passed += 1

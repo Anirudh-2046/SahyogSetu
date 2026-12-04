@@ -38,7 +38,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
               1. Choose Your Preferred Language / ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ
             </div>
             <p style={{ color: 'var(--text-secondary)' }}>
-              SahyogSetu works in <strong>Punjabi, Hindi, English, Haryanvi, and Dogri</strong>. You can switch languages at any time using the language button in the header or sidebar.
+              SahyogSetu works in <strong>Punjabi, Hindi, English, and Dogri</strong>. You can switch languages at any time using the language button in the header or sidebar.
             </p>
           </div>
         </div>

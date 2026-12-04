@@ -17,7 +17,7 @@ logger = logging.getLogger("sahyogsetu.tts.local")
 
 class LocalHarmonicTTSProvider(TTSProvider):
     name = "SahyogSetu Local Synthesizer (Offline Fallback)"
-    supported_languages: List[str] = ["en", "hi", "pa", "doi", "bgc"]
+    supported_languages: List[str] = ["en", "hi", "pa", "doi"]
 
     def is_configured(self) -> bool:
         return True

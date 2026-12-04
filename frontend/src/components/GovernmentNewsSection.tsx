@@ -95,8 +95,6 @@ export const GovernmentNewsSection: React.FC<GovernmentNewsSectionProps> = ({
         return 'हिन्दी';
       case 'pa':
         return 'ਪੰਜਾਬੀ';
-      case 'bgc':
-        return 'हरियाणवी';
       case 'doi':
         return 'डोगरी';
       default:
@@ -171,8 +169,6 @@ export const GovernmentNewsSection: React.FC<GovernmentNewsSectionProps> = ({
                   ? 'ਅਧਿਕਾਰਤ ਸਰਕਾਰੀ ਨੋਟੀਫਿਕੇਸ਼ਨਾਂ ਅਤੇ ਸਹਿਕਾਰੀ ਖ਼ਬਰਾਂ'
                   : currentLang === 'hi'
                   ? 'आधिकारिक सरकारी अधिसूचनाएं एवं सहकारिता समाचार'
-                  : currentLang === 'bgc'
-                  ? 'सरकारी आर्डर अर सहकारिता समाचार'
                   : currentLang === 'doi'
                   ? 'सरकारी अधिसूचनाएं ते सहकारी समाचार'
                   : 'Verified Government Updates & Cooperative Circulars'}

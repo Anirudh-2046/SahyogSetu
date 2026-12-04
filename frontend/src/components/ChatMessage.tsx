@@ -3,7 +3,9 @@ import type { AssistantResponse, Citation } from '../services/legalBotService';
 import type { SupportedLanguageCode } from '../config/languages';
 import { getTranslation } from '../translations';
 import { SpeechOutputService, type TTSAudioMeta } from '../services/SpeechOutputService';
+import { resolveResponseLanguage } from '../services/speechTextUtils.ts';
 import { SahyogSetuLogo } from './ui/SahyogSetuLogo';
+import { MarkdownRenderer } from './MarkdownRenderer';
 import {
   Volume2,
   Play,
@@ -74,7 +76,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   onOpenCitations,
   onSpeakText,
   onStopSpeech,
-  isSpeakingThis,
+  isSpeakingThis: _isSpeakingThis,
   onRetry,
   onFeedback,
   onExplainSimply,
@@ -93,7 +95,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   const [showFeedbackThanks, setShowFeedbackThanks] = useState(false);
 
   // Multilingual Text-to-Speech (TTS) Voice Playback State
-  const [audioState, setAudioState] = useState<'idle' | 'loading' | 'playing' | 'paused'>('idle');
+  const [audioState, setAudioState] = useState<'idle' | 'loading' | 'speaking' | 'paused' | 'completed' | 'error'>('idle');
   const [audioMeta, setAudioMeta] = useState<TTSAudioMeta | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [alternativeOffer, setAlternativeOffer] = useState<{
@@ -253,16 +255,19 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
   // Build complete text including citations for copying or sharing
   const fullAnswerText = [
+    data.uncertainty && data.uncertainty.status !== 'none'
+      ? `${data.uncertainty.title || 'Legal uncertainty notice'}:\n${data.uncertainty.notice}${data.uncertainty.details ? `\n${data.uncertainty.details}` : ''}${data.uncertainty.suggestedAction ? `\nAction required: ${data.uncertainty.suggestedAction}` : ''}`
+      : '',
     data.shortAnswer ? `SHORT ANSWER:\n${data.shortAnswer}` : '',
     data.relevantAct ? `RELEVANT ACT & SECTION:\n${data.relevantAct}` : '',
     data.plainExplanation || data.summary ? `EXPLANATION:\n${data.plainExplanation || data.summary}` : '',
     data.originalLegalWording
       ? `AUTHENTIC STATUTORY GAZETTE TEXT (${data.originalLegalWording.actOrGazetteRef}):\n"${data.originalLegalWording.text}"`
       : '',
-    data.eligibility && data.eligibility.length > 0 ? `ELIGIBILITY:\n• ${data.eligibility.join('\n• ')}` : '',
+    data.eligibility && data.eligibility.length > 0 ? `ELIGIBILITY:\n${data.eligibility.map((item) => `- ${item}`).join('\n')}` : '',
     data.procedure && data.procedure.length > 0 ? `PROCEDURE:\n1. ${data.procedure.join('\n2. ')}` : '',
     data.documentsRequired && data.documentsRequired.length > 0
-      ? `REQUIRED DOCUMENTS:\n• ${data.documentsRequired.join('\n• ')}`
+      ? `REQUIRED DOCUMENTS:\n${data.documentsRequired.map((item) => `- ${item}`).join('\n')}`
       : '',
     data.citations && data.citations.length > 0
       ? `\nSTATUTORY CITATIONS:\n${data.citations
@@ -273,60 +278,24 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     .filter(Boolean)
     .join('\n\n');
 
-  // Dedicated clean text for voice synthesis (TTS) - natural speech without UI labels, citation lists or duplicated text
-  const getSpokenText = (): string => {
-    // 1. If this is a clarification response, speak only the clarification question once
-    if (data.uncertainty?.status === 'clarification_required') {
-      const clarText = data.shortAnswer || data.plainExplanation || data.summary || message.text || '';
-      return clarText
-        .replace(/\*\*Jurisdiction Clarification Required:\*\*/gi, '')
-        .replace(/\bJurisdiction Clarification Required:\b/gi, '')
-        .trim();
-    }
+  // This contains only the response content (no rendered buttons, timestamps, or controls).
+  // SpeechOutputService converts Markdown while retaining every answer section and list item.
+  const spokenText = fullAnswerText || message.text || '';
+  const responseLanguage = resolveResponseLanguage(data.language, spokenText);
+  const voiceCapability = SpeechOutputService.getVoiceCapability(responseLanguage ?? currentLang);
 
-    // 2. If it's an out-of-scope / no-evidence response
-    if (data.uncertainty?.status === 'no_evidence') {
-      const noEvText = data.shortAnswer || data.plainExplanation || data.summary || message.text || '';
-      return noEvText
-        .replace(/\*\*Insufficient Authoritative Evidence:\*\*/gi, '')
-        .replace(/\bInsufficient Authoritative Evidence:\b/gi, '')
-        .trim();
+  const handleSpeakClick = () => {
+    setAudioError(null);
+    if (audioState === 'speaking') {
+      SpeechOutputService.pause();
+    } else if (audioState === 'paused') {
+      SpeechOutputService.resume();
+    } else if (!responseLanguage) {
+      setAudioError('Unable to identify the response language reliably. Speech was not started.');
+    } else {
+      onSpeakText(message.id, spokenText, responseLanguage);
     }
-
-    // 3. For regular legal answers: natural speech flow (Short Answer + Plain Explanation)
-    const parts: string[] = [];
-    if (data.shortAnswer) {
-      parts.push(data.shortAnswer.trim());
-    }
-
-    // Only append explanation if it adds unique content beyond the short answer
-    const plainExp = (data.plainExplanation || data.summary || '').trim();
-    if (plainExp) {
-      const cleanExp = plainExp
-        .replace(/^#+\s+/gm, '')
-        .replace(/\*\*([^*]+)\*\*/g, '$1')
-        .trim();
-      // Check if it's already substantially in shortAnswer
-      if (!parts.some((p) => p.includes(cleanExp) || cleanExp.includes(p))) {
-        parts.push(cleanExp);
-      }
-    }
-
-    // If eligibility or procedure exist, summarize them naturally
-    if (data.eligibility && data.eligibility.length > 0) {
-      parts.push('Eligibility: ' + data.eligibility.join('. '));
-    }
-    if (data.procedure && data.procedure.length > 0) {
-      parts.push('Procedure: ' + data.procedure.join('. '));
-    }
-
-    const spoken = parts.join('. ').trim();
-    return spoken || data.shortAnswer || data.summary || message.text || '';
   };
-
-  const spokenText = getSpokenText();
-
-  const voiceCapability = SpeechOutputService.getVoiceCapability(currentLang);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(fullAnswerText);
@@ -398,8 +367,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           ? "ਕੀ ਬਿਨਾਂ ਦਸਤਾਵੇਜ਼ ਦੇ ਪਰਿਵਾਰ ਦੇ ਮੁਖੀ (HoF) ਦੀ ਸਹਿਮਤੀ ਨਾਲ ਆਧਾਰ ਪਤਾ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ?"
           : currentLang === 'hi'
           ? 'क्या बिना दस्तावेज के परिवार के मुखिया (HoF) की सहमति से आधार में पता बदल सकते हैं?'
-          : currentLang === 'bgc'
-          ? 'के बिना दस्तावेज के कुणबे के मुखिया (HoF) की रजामंदी तै आधार म्ह पता बदल सकैं?'
           : currentLang === 'doi'
           ? 'केह् बिना दस्तावेज़ दे परिवार दे मुखिया (HoF) दी सहमति कन्ने आधार च पता बदली सकने आं?'
           : 'How can I update my address online without a document using Head of Family (HoF) consent?',
@@ -417,8 +384,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           ? 'ਫ਼ਾਰਮ-ਏ ਭਰਨ ਲਈ ਕਿਹੜੀ ਫੀਸ ਲੱਗਦੀ ਹੈ?'
           : currentLang === 'hi'
           ? 'फॉर्म-ए के साथ कितनी पंजीकरण फीस लगती है?'
-          : currentLang === 'bgc'
-          ? 'फॉर्म-ए गैल कितणी फीस लागै सै?'
           : currentLang === 'doi'
           ? 'फॉर्म-ए कन्ने किन्नी फीस लगदी ऐ?'
           : 'What is the statutory fee for filing Form-A?',
@@ -426,8 +391,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           ? 'ਸਹਾਇਕ ਰਜਿਸਟਰਾਰ (ARCS) ਦਫ਼ਤਰ ਕਿੱਥੇ ਹੁੰਦਾ ਹੈ?'
           : currentLang === 'hi'
           ? 'सहायक रजिस्ट्रार (ARCS) कार्यालय कहाँ स्थित होता है?'
-          : currentLang === 'bgc'
-          ? 'एआरसीएस (ARCS) दफ्तर कित होवै सै?'
           : currentLang === 'doi'
           ? 'एआरसीएस (ARCS) दफ्तर कुत्थै होंदा ऐ?'
           : 'Where is the Assistant Registrar (ARCS) office located?',
@@ -439,8 +402,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           ? 'ਬਟਾਈਦਾਰ ਕਿਸਾਨ ਬਿਨਾਂ ਜ਼ਮੀਨੀ ਫ਼ਰਦ ਦੇ KCC ਕਿਵੇਂ ਲੈ ਸਕਦੇ ਹਨ?'
           : currentLang === 'hi'
           ? 'बटाईदार किसान बिना भूमि स्वामित्व के केसीसी कैसे ले सकते हैं?'
-          : currentLang === 'bgc'
-          ? 'बटाईदार जमींदार बिना जमीन के पर्चे के केसीसी किकर लेवैं?'
           : currentLang === 'doi'
           ? 'मुजारे किसान बिना जमीन मालिकाने दे केसीसी किस चाल्ली लैन?'
           : 'Can tenant farmers obtain KCC without land ownership?',
@@ -448,8 +409,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           ? "KCC 'ਤੇ 3% ਵਿਆਜ ਸਬਸਿਡੀ ਦੀਆਂ ਸ਼ਰਤਾਂ ਕੀ ਹਨ?"
           : currentLang === 'hi'
           ? 'केसीसी पर 3% शीघ्र भुगतान ब्याज छूट की शर्तें क्या हैं?'
-          : currentLang === 'bgc'
-          ? 'केसीसी पै 3% ब्याज छूट की के शर्तें सैं?'
           : currentLang === 'doi'
           ? 'केसीसी उप्पर 3% ब्याजे दी छूट दे केह् नियम न?'
           : 'What are the conditions for the 3% prompt repayment interest discount?',
@@ -473,8 +432,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           ? "ਇਸ ਨਿਯਮ ਦੀ ਉਲੰਘਣਾ ਹੋਣ 'ਤੇ ਕਿੱਥੇ ਅਪੀਲ ਕਰੀਏ?"
           : currentLang === 'hi'
           ? 'इस नियम का उल्लंघन होने पर कहाँ शिकायत दर्ज करें?'
-          : currentLang === 'bgc'
-          ? 'इस नियम के टूटन पै कित रपट दर्ज करावां?'
           : currentLang === 'doi'
           ? 'इस नियमे दा उल्लंघन होने पर कुत्थै शिकायत करिए?'
           : 'Where can a dispute or grievance under this provision be filed?',
@@ -594,6 +551,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               </span>
             )}
 
+            {data.groundingStatus === 'AI_GENERATED' ||
+            data.groundingStatus === 'AI_GENERATED_NO_WEB_VERIFICATION' ||
+            data.source_provenance === 'AI_GENERATED_UNGROUNDED' ? null : (
             <span
               style={{
                 fontSize: '10.5px',
@@ -604,8 +564,19 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 border: '1px solid var(--border-light)',
               }}
             >
-              {data.isOfflineCorpus ? 'Indexed Gazette Acts' : 'Connected API'}
+              {data.isOfflineCorpus
+                ? 'Indexed Gazette Acts'
+                : data.source_provenance === 'VERIFIED_LOCAL_LEGAL_CORPUS'
+                ? 'Knowledge-Base RAG'
+                : data.source_provenance === 'HYBRID_RAG_WEB_GEMINI'
+                ? 'Hybrid (RAG + Web)'
+                : data.groundingStatus === 'WEB_GROUNDED' ||
+                  data.groundingStatus === 'WEB_GROUNDED_INTERIM' ||
+                  data.source_provenance === 'WEB_GROUNDED_GEMINI'
+                ? 'Web-Grounded'
+                : 'Connected API'}
             </span>
+            )}
           </div>
 
           <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -748,8 +719,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         {/* 4. Structured Section: Plain-Language Explanation */}
         {(data.plainExplanation || data.summary) && (
           <div style={{ fontSize: 'var(--font-base)', lineHeight: 1.65, color: 'var(--text-primary)' }}>
-            <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>
-              {data.plainExplanation || data.summary}
+            <MarkdownRenderer content={data.plainExplanation || data.summary || ''} />
+            <p style={{ margin: '10px 0 0 0', fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+              Legal information for general awareness only; not professional legal advice.
             </p>
           </div>
         )}
@@ -1037,32 +1009,29 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               {/* Play / Pause / Loading Primary Button */}
               <button
                 onClick={() => {
-                  setAudioError(null);
-                  if (audioState === 'playing') {
-                    SpeechOutputService.pause();
-                  } else if (audioState === 'paused') {
-                    SpeechOutputService.resume();
-                  } else if (audioState === 'idle') {
-                    onSpeakText(message.id, spokenText, currentLang);
-                  }
+                  handleSpeakClick();
                 }}
                 disabled={audioState === 'loading'}
                 title={
                   audioState === 'loading'
-                    ? 'Synthesizing audio...'
-                    : audioState === 'playing'
+                    ? 'Preparing speech...'
+                    : audioState === 'speaking'
                     ? 'Pause speech playback'
                     : audioState === 'paused'
                     ? 'Resume speech playback'
+                    : !responseLanguage
+                    ? 'Response language could not be identified'
                     : t.readAloudBtn
                 }
                 aria-label={
                   audioState === 'loading'
-                    ? 'Synthesizing audio...'
-                    : audioState === 'playing'
+                    ? 'Preparing speech...'
+                    : audioState === 'speaking'
                     ? 'Pause speech playback'
                     : audioState === 'paused'
                     ? 'Resume speech playback'
+                    : !responseLanguage
+                    ? 'Response language could not be identified'
                     : t.readAloudBtn
                 }
                 style={{
@@ -1073,13 +1042,13 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   borderRadius: 'var(--radius-md)',
                   border: '1px solid var(--border-medium)',
                   backgroundColor:
-                    audioState === 'playing'
+                    audioState === 'speaking'
                       ? 'var(--accent-primary)'
                       : audioState === 'paused'
                       ? 'var(--state-warn-bg)'
                       : 'var(--bg-surface-subtle)',
                   color:
-                    audioState === 'playing'
+                    audioState === 'speaking'
                       ? 'var(--text-on-accent)'
                       : audioState === 'paused'
                       ? 'var(--state-warn-text)'
@@ -1092,9 +1061,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 {audioState === 'loading' ? (
                   <>
                     <Loader2 size={13} className="spin-animate" aria-hidden="true" />
-                    <span>Synthesizing...</span>
+                    <span>Preparing speech...</span>
                   </>
-                ) : audioState === 'playing' ? (
+                ) : audioState === 'speaking' ? (
                   <>
                     <Pause size={13} aria-hidden="true" />
                     <span>Pause</span>
@@ -1113,7 +1082,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               </button>
 
               {/* Stop Button */}
-              {(audioState === 'playing' || audioState === 'paused' || audioState === 'loading') && (
+              {(audioState === 'speaking' || audioState === 'paused' || audioState === 'loading') && (
                 <button
                   onClick={() => {
                     onStopSpeech();
@@ -1144,12 +1113,16 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 <button
                   onClick={() => {
                     setAudioError(null);
-                    SpeechOutputService.regenerate(
-                      message.id,
-                      spokenText,
-                      currentLang,
-                      audioMeta.isAlternative ? audioMeta.actualLanguage : undefined
-                    );
+                    if (responseLanguage) {
+                      SpeechOutputService.regenerate(
+                        message.id,
+                        spokenText,
+                        responseLanguage,
+                        audioMeta.isAlternative ? audioMeta.actualLanguage : undefined
+                      );
+                    } else {
+                      setAudioError('Unable to identify the response language reliably. Speech was not started.');
+                    }
                   }}
                   title="Regenerate speech audio from engine"
                   aria-label="Regenerate speech audio from engine"
@@ -1371,7 +1344,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           </div>
         </div>
 
-        {/* Multilingual Voice: Dialect Alternative Choice Prompt Banner (Haryanvi / Dogri) */}
+        {/* Multilingual Voice: Dogri voice unavailability notice */}
         {alternativeOffer && (
           <div
             role="region"
@@ -1409,13 +1382,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   onClick={() => {
                     const chosenAlt = alt.code;
                     setAlternativeOffer(null);
-                    SpeechOutputService.speak(
-                      message.id,
-                      spokenText,
-                      currentLang,
-                      {},
-                      chosenAlt
-                    );
+                    if (responseLanguage) {
+                      SpeechOutputService.speak(message.id, spokenText, responseLanguage, {}, chosenAlt);
+                    } else {
+                      setAudioError('Unable to identify the response language reliably. Speech was not started.');
+                    }
                   }}
                   style={{
                     display: 'inline-flex',
@@ -1476,7 +1447,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               <button
                 onClick={() => {
                   setAudioError(null);
-                  SpeechOutputService.fallbackBrowserSpeech(message.id, spokenText, currentLang);
+                  if (responseLanguage) SpeechOutputService.fallbackBrowserSpeech(message.id, spokenText, responseLanguage);
+                  else setAudioError('Unable to identify the response language reliably. Speech was not started.');
                 }}
                 style={{
                   background: 'none',
@@ -1535,8 +1507,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           </div>
         )}
 
-        {/* Voice Playback Fallback Notification for Regional Dialects */}
-        {isSpeakingThis && voiceCapability.isFallback && voiceCapability.fallbackNotice && (
+        {/* Dogri voice output is unavailable; do not substitute another language. */}
+        {responseLanguage === 'doi' && voiceCapability.fallbackNotice && (
           <div
             style={{
               fontSize: '11px',

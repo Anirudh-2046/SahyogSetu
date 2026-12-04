@@ -107,19 +107,6 @@ def main():
         assert "suggested_alternatives" in data_doi
         print("  ✓ Dogri correctly discloses status and provides Hindi/English alternatives.")
         
-    # 7. Haryanvi Dialect Ethics (Alternative Offered)
-    print("\n[Test] 7. Haryanvi Dialect Ethics (lang=bgc)...")
-    req_bgc = urllib.request.Request(
-        f"{BASE_URL}/api/tts/generate",
-        data=json.dumps({"text": "हरियाणवी कानूनी सलाह", "language": "bgc", "bypass_cache": True}).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req_bgc) as resp:
-        data_bgc = json.loads(resp.read().decode("utf-8"))
-        assert data_bgc.get("status") == "alternative_offered"
-        assert "suggested_alternatives" in data_bgc
-        print("  ✓ Haryanvi correctly offers explicit Hindi/English alternatives.")
-
     # 8. Replay / Cache Retrieval
     print("\n[Test] 8. Replay Same Answer from Cache...")
     req_cached = urllib.request.Request(

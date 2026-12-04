@@ -238,7 +238,7 @@ class BackendService {
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      const timeoutId = setTimeout(() => controller.abort(), 6000);
       const res = await fetch(`${baseUrl}/health`, {
         signal: controller.signal,
         headers: { 'Accept': 'application/json' },
@@ -263,7 +263,7 @@ class BackendService {
     if (baseUrl) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
         const res = await fetch(`${baseUrl}/api/chat`, {
           method: 'POST',
           headers: {
@@ -472,13 +472,13 @@ class BackendService {
    * 7. Voice transcription
    */
   public async getVoiceCapabilities(lang: SupportedLanguageCode): Promise<VoiceTranscriptionResponse> {
-    const isDogriOrHaryanvi = lang === 'doi' || lang === 'bgc';
+    const isDogri = lang === 'doi';
     return {
       transcript: '',
-      isNativeSupported: !isDogriOrHaryanvi && 'webkitSpeechRecognition' in window,
-      provider: isDogriOrHaryanvi ? 'unavailable' : 'browser_web_speech',
-      disclaimer: isDogriOrHaryanvi
-        ? 'Native browser speech recognition is not available for regional languages (Dogri/Haryanvi). Typing is recommended and fully supported.'
+      isNativeSupported: !isDogri && 'webkitSpeechRecognition' in window,
+      provider: isDogri ? 'unavailable' : 'browser_web_speech',
+      disclaimer: isDogri
+        ? 'Dogri voice recognition is unavailable. You can type your question in Dogri instead.'
         : undefined,
     };
   }

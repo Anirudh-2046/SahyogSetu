@@ -1,5 +1,6 @@
 import { SUPPORTED_LANGUAGES, type SupportedLanguageCode } from '../config/languages';
 import apiClient from './apiClient';
+import { getSpeechRecognitionErrorMessage } from './speechRecognitionUtils';
 
 export type SpeechInputStatus =
   | 'idle'
@@ -39,7 +40,7 @@ export interface SpeechInputCallbacks {
  * Implements strict, user-governed voice input:
  * 1. Never records in the background.
  * 2. Only requests microphone permission upon explicit user action.
- * 3. Discloses true browser speech capabilities (e.g. Dogri is unsupported; Haryanvi falls back to Hindi phonetic).
+ * 3. Discloses true browser speech capabilities (Dogri voice input is unavailable).
  * 4. Provides stop (review before send) and cancel (discard) flows.
  * 5. Does not fake live transcription.
  */
@@ -201,7 +202,8 @@ class SpeechInputServiceSingleton {
       this.recognition.maxAlternatives = 1;
 
       const meta = SUPPORTED_LANGUAGES[lang];
-      this.recognition.lang = meta.speechRecognitionCode || 'hi-IN';
+      // Capability metadata is checked above; never substitute a different language.
+      this.recognition.lang = meta.speechRecognitionCode!;
 
       this.updateStatus('requesting_permission');
 
@@ -227,17 +229,8 @@ class SpeechInputServiceSingleton {
 
       this.recognition.onerror = (event: any) => {
         const eventError = event.error || 'unknown';
-        let errorMsg = 'Speech recognition encountered an issue.';
-
-        if (eventError === 'not-allowed') {
-          errorMsg = 'Microphone permission was denied. Please allow microphone access in your browser settings or type your question.';
-        } else if (eventError === 'no-speech') {
-          errorMsg = 'No speech detected. Please speak clearly into your microphone or type your question.';
-        } else if (eventError === 'audio-capture') {
-          errorMsg = 'No microphone device was detected or your microphone is in use by another application.';
-        } else if (eventError === 'network') {
-          errorMsg = 'Network connectivity issue during speech recognition. Please check your connection or type.';
-        } else if (eventError === 'aborted') {
+        const errorMsg = getSpeechRecognitionErrorMessage(eventError);
+        if (errorMsg === null) {
           // Intentional abort
           return;
         }

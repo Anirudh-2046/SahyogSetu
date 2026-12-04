@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 class ConversationCreateRequest(BaseModel):
     initialTitle: Optional[str] = Field(None, max_length=200, description="Initial conversation title")
     title: Optional[str] = Field(None, max_length=200, description="Alternative title key")
-    language: str = Field("en", max_length=10, description="Interface language code (en, hi, pa, doi, bgc)")
+    language: str = Field("en", max_length=10, description="Interface language code (en, hi, pa, doi)")
     jurisdiction: str = Field("all", max_length=50, description="Applicable jurisdiction (central, punjab, haryana, jk, all)")
     user_id: Optional[str] = Field(None, max_length=100, description="Optional user identifier for multi-user setups")
 

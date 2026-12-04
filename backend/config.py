@@ -8,6 +8,12 @@ import os
 from typing import List
 from dataclasses import dataclass, field
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 @dataclass
 class Settings:
     # Service Information
@@ -52,9 +58,23 @@ class Settings:
     BHASHINI_INFERENCE_KEY: str = os.getenv("BHASHINI_INFERENCE_KEY", "").strip()
     BHASHINI_TIMEOUT: float = float(os.getenv("BHASHINI_TIMEOUT", "8.0"))
 
+    # Google Gemini API & Answer Mode Configuration
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip()
+    GEMINI_FALLBACK_MODELS: List[str] = field(default_factory=lambda: [
+        m.strip() for m in os.getenv("GEMINI_FALLBACK_MODELS", "gemini-3.6-flash,gemini-3.1-flash-lite").split(",") if m.strip()
+    ])
+    GEMINI_ENABLE_SEARCH: bool = os.getenv("GEMINI_ENABLE_SEARCH", "true").strip().lower() in ("true", "1", "yes", "t")
+    GEMINI_TIMEOUT_SECONDS: float = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "25.0"))
+    CHAT_ANSWER_MODE: str = os.getenv("CHAT_ANSWER_MODE", "gemini_web").strip().lower()
+
     @property
     def is_bhashini_configured(self) -> bool:
         return bool(self.BHASHINI_USER_ID and self.BHASHINI_API_KEY and self.BHASHINI_INFERENCE_KEY)
+
+    @property
+    def is_gemini_configured(self) -> bool:
+        return bool(os.getenv("GEMINI_API_KEY", self.GEMINI_API_KEY).strip())
 
     def validate_environment(self, strict: bool = False) -> dict:
         """

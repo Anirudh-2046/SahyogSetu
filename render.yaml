@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: sahyogsetu-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: CHAT_ANSWER_MODE
+        value: gemini_web
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-3.6-flash,gemini-3.1-flash-lite
+      - key: GEMINI_ENABLE_SEARCH
+        value: "true"
+      - key: GEMINI_TIMEOUT_SECONDS
+        value: "25.0"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ADMIN_API_KEY
+        generateValue: true

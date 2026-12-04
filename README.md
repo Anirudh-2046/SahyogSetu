@@ -12,7 +12,7 @@
 Unlike generic commercial LLMs that hallucinate section numbers or leak cross-state legislation, SahyogSetu enforces a 15-stage hybrid Retrieval-Augmented Generation (RAG) architecture:
 - **0.00% Citation Hallucination:** Every cited provision links directly to verified government gazettes and official documents.
 - **0.00% Cross-State Leakage:** Territorial jurisdiction guardrails strictly partition Central, Punjab, Haryana, and Jammu & Kashmir legislation.
-- **Multilingual Support:** English, Hindi, and Punjabi with ethical, transparent dialect alternatives for Dogri and Haryanvi.
+- **Multilingual Support:** English, Hindi, and Punjabi support voice and text; Dogri supports Devanagari text, with voice recognition unavailable.
 - **Verified Government News:** Continuous ingestion and verification of official circulars and press releases from 19 official portals (`.gov.in`, `.nic.in`, PIB).
 
 ---
@@ -181,7 +181,7 @@ Evaluated independently against a 220-Query Gold Benchmark Dataset:
 ## Stated Limitations
 
 1. **Statutory Corpus Density:** The vector database indexes 162 canonical statutory chunks across 11 Acts and Schemes. While core governance provisions (committee tenure, registration thresholds, dispute arbitration, loan subventions) are verified, niche sub-rules trigger safe abstention rather than comprehensive advice.
-2. **Dialect Voice Models:** Open acoustic speech models for Dogri and Haryanvi are not currently available in standard Indian speech libraries; written text is rendered in the vernacular while speech playback falls back to Hindi.
+2. **Dogri Voice Recognition:** Dogri text is supported in Devanagari; voice recognition is unavailable in the current Web Speech implementation.
 
 ---
 

@@ -16,4 +16,5 @@ class HealthCheckResponse(BaseModel):
     database: Dict[str, Any] = Field(default_factory=dict)
     tts: Dict[str, Any] = Field(default_factory=dict)
     bhashini: Dict[str, Any] = Field(default_factory=dict)
+    gemini: Dict[str, Any] = Field(default_factory=dict)
     timestamp: str

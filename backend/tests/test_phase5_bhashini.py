@@ -8,20 +8,20 @@ Covers all Phase 5.11 requirements:
    - English to Punjabi with entity preservation.
    - Hindi to English & Punjabi to English.
    - Preservation of Act names, Section numbers (Section 8, Section 28), amounts (₹1.60 lakh), deadlines (72 hours), and direct URLs.
-   - Dialect ethics for Dogri and Haryanvi.
+   - Dogri voice-unavailable capability.
    - Unsupported language-pair handling.
 2. ASR (Speech-to-Text):
    - Valid audio payload transcription.
    - Empty audio payload validation.
    - Invalid base64 error handling.
    - Oversized payload validation (>10 MB).
-   - Dogri and Haryanvi capability notices.
+   - Dogri voice-unavailable notice.
    - Provider fallback identification.
 3. TTS (Text-to-Speech):
    - Valid audio generation in WAV format.
    - Supported languages (en, hi, pa).
    - Dialect ethics: Dogri alternative offer when unconfigured.
-   - Dialect ethics: Haryanvi alternative requirement.
+   - Dogri voice-unavailable handling.
    - Long response chunking.
    - Cache hit and bypass_cache behavior.
 4. End-to-End Multilingual Legal RAG Integration:
@@ -110,14 +110,8 @@ def run_phase5_tests():
     print(f"  ✓ Provider: {t_pa['provider']}", flush=True)
     passed += 1
 
-    # Test 3: Dialect Ethics for Dogri and Haryanvi
-    print("\n[Test 3] Dialect Ethics for Dogri (doi) and Haryanvi (bgc)...", flush=True)
-    t_bgc = translation_service.translate_sync("Direct Answer: Committee tenure is 5 years.", "en", "bgc")
-    assert t_bgc["status"] == "success"
-    assert "सीधा जवाब" in t_bgc["translated_text"]
-    assert t_bgc["is_fallback"] == True
-    print(f"  ✓ Haryanvi handled transparently with grounded statutory lexicon (provider: {t_bgc['provider']})", flush=True)
-
+    # Test 3: Dogri translation
+    print("\n[Test 3] Dogri translation...", flush=True)
     t_doi = translation_service.translate_sync("Direct Answer: Statutory audit required.", "en", "doi")
     assert t_doi["status"] == "success"
     assert "सबंधी उत्तर" in t_doi["translated_text"]
@@ -196,18 +190,13 @@ def run_phase5_tests():
     print(f"  ✓ Hindi speech generated: url='{tts_hi['audio_url']}', provider='{tts_hi.get('provider')}'", flush=True)
     passed += 1
 
-    # Test 10: TTS Dialect Ethics for Dogri (doi) & Haryanvi (bgc)
-    print("\n[Test 10] TTS Dialect Ethics (Dogri Unavailable Notice & Haryanvi Alternative)...", flush=True)
+    # Test 10: TTS Dialect Ethics for Dogri (doi)
+    print("\n[Test 10] TTS Dialect Ethics (Dogri voice-unavailable notice)...", flush=True)
     tts_doi = run_coro(tts_service.generate_speech("डोगरी कानूनी सलाह", "doi"))
     assert tts_doi["status"] == "unavailable"
     assert "suggested_alternatives" in tts_doi
     print("  ✓ Dogri TTS unconfigured status disclosed with suggested Hindi/English alternatives", flush=True)
 
-    tts_bgc = run_coro(tts_service.generate_speech("हरियाणवी कानूनी सलाह", "bgc"))
-    assert tts_bgc["status"] == "alternative_offered"
-    assert "suggested_alternatives" in tts_bgc
-    print("  ✓ Haryanvi TTS alternative required status honestly disclosed without deception", flush=True)
-    passed += 1
 
     # Test 11: Long Text Chunking for Speech Synthesis
     print("\n[Test 11] Long Statutory Text Chunking for Speech Synthesis...", flush=True)

@@ -5,7 +5,6 @@ Defines verified capability matrix for:
 - Hindi (hi)
 - Punjabi (pa)
 - Dogri (doi)
-- Haryanvi (bgc)
 Strictly avoids faking dialect support or claiming live model availability without verification.
 """
 
@@ -63,35 +62,14 @@ LANGUAGE_CAPABILITY_MATRIX: Dict[str, Dict[str, Any]] = {
         "native_name": "डोगरी",
         "script": "Devanagari",
         "nmt_supported": True,
-        "asr_supported": True,
-        "tts_supported": True,
-        "primary_provider": "Bhashini ULCA (MeitY)",
-        "fallback_provider": "Explicit Hindi Alternative",
-        "status": "FALLBACK_AVAILABLE",
-        "notes": (
-            "Supported natively via Bhashini ULCA pipeline tasks. "
-            "When credentials are not configured, transparently offers explicitly labelled Hindi audio alternative."
-        ),
-        "bhashini_code": "doi",
-        "browser_speech_code": None,  # Not supported in standard Web Speech browsers
-    },
-    "bgc": {
-        "code": "bgc",
-        "name": "Haryanvi",
-        "native_name": "बागड़ी / हरियाणवी",
-        "script": "Devanagari",
-        "nmt_supported": False,
         "asr_supported": False,
         "tts_supported": False,
-        "primary_provider": "Explicit Hindi Alternative",
-        "fallback_provider": "English Alternative",
-        "status": "FALLBACK_AVAILABLE",
-        "notes": (
-            "No validated Haryanvi neural voice or acoustic model exists in standard Indian providers. "
-            "Preserves Haryanvi text while requiring explicit user consent to listen to a Hindi audio alternative."
-        ),
+        "primary_provider": "Bhashini ULCA (MeitY)",
+        "fallback_provider": "Explicit Hindi Alternative",
+        "status": "TEXT_ONLY",
+        "notes": "Dogri text is supported. Speech recognition and synthesis are unavailable.",
         "bhashini_code": None,
-        "browser_speech_code": None,
+        "browser_speech_code": None,  # Not supported in standard Web Speech browsers
     },
 }
 

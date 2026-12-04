@@ -172,7 +172,7 @@ html, body {
   line-height: 1.6;
 }
 
-[lang="hi"], [lang="bgc"], [lang="doi"] {
+[lang="hi"], [lang="doi"] {
   font-family: var(--font-family-devanagari), var(--font-family-base);
   line-height: 1.6;
 }

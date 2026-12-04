@@ -25,7 +25,6 @@ BHASHINI_LANG_MAP = {
     "hi": "hi",
     "pa": "pa",
     "doi": "doi",
-    "bgc": "hi",  # Haryanvi falls back to Hindi phonetic model in Bhashini
 }
 
 class BhashiniClient:

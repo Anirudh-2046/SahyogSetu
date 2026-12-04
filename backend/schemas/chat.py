@@ -14,6 +14,8 @@ class ChatQueryRequest(BaseModel):
     conversationId: Optional[str] = Field(None, max_length=100, description="CamelCase alias for conversation_id")
     attached_doc: Optional[Dict[str, Any]] = Field(None, description="Optional uploaded document attachment")
     attachedDoc: Optional[Dict[str, Any]] = Field(None, description="CamelCase alias for attached_doc")
+    mode: Optional[str] = Field(None, max_length=30, description="Optional answer mode override: gemini_web | rag | hybrid")
+    history: Optional[List[Dict[str, str]]] = Field(None, description="Optional recent conversation turns")
 
     def get_conversation_id(self) -> Optional[str]:
         return self.conversation_id or self.conversationId

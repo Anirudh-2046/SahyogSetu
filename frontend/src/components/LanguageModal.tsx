@@ -28,11 +28,6 @@ const HEADINGS: Record<SupportedLanguageCode, { title: string; subtitle: string;
     subtitle: 'Use the language you are most comfortable with.',
     continueBtn: 'Continue',
   },
-  bgc: {
-    title: 'आपणी बोली चुणो / Choose your language',
-    subtitle: 'जिस बोली म्ह थाम नै सबतै घणा आराम लागै, उसनै चुणो। (Use the language you are most comfortable with.)',
-    continueBtn: 'आगे बढ़ो (Continue)',
-  },
   doi: {
     title: 'अपनी बोली चुनो / Choose your language',
     subtitle: 'जिस बोली च तुस सबनें शा मते सहज ओ, उसदी बरतों करो। (Use the language you are most comfortable with.)',
@@ -66,7 +61,6 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
     { code: 'pa', label: 'ਪੰਜਾਬੀ', sub: 'Punjabi (Gurmukhi)' },
     { code: 'hi', label: 'हिन्दी', sub: 'Hindi (Devanagari)' },
     { code: 'en', label: 'English', sub: 'English (Latin)' },
-    { code: 'bgc', label: 'हरियाणवी', sub: 'Haryanvi (Devanagari)' },
     { code: 'doi', label: 'डोगरी', sub: 'Dogri (Devanagari)' },
   ];
 

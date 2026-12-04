@@ -44,7 +44,7 @@ export function App() {
   // 1. Language State: Interface Language vs Response Language
   const [currentLang, setCurrentLang] = useState<SupportedLanguageCode>(() => {
     const saved = getStoredVal(STORAGE_LANG_KEY, 'sanjha_sahayak_lang');
-    if (saved && ['pa', 'hi', 'en', 'bgc', 'doi'].includes(saved)) {
+    if (saved && ['pa', 'hi', 'en', 'doi'].includes(saved)) {
       return saved as SupportedLanguageCode;
     }
     return DEFAULT_LANGUAGE;
@@ -53,11 +53,11 @@ export function App() {
   // Dedicated Conversation / Response Language (independent from UI language)
   const [responseLang, setResponseLang] = useState<SupportedLanguageCode>(() => {
     const saved = getStoredVal(STORAGE_RESPONSE_LANG_KEY, 'sanjha_sahayak_response_lang');
-    if (saved && ['pa', 'hi', 'en', 'bgc', 'doi'].includes(saved)) {
+    if (saved && ['pa', 'hi', 'en', 'doi'].includes(saved)) {
       return saved as SupportedLanguageCode;
     }
     const savedUi = getStoredVal(STORAGE_LANG_KEY, 'sanjha_sahayak_lang');
-    if (savedUi && ['pa', 'hi', 'en', 'bgc', 'doi'].includes(savedUi)) {
+    if (savedUi && ['pa', 'hi', 'en', 'doi'].includes(savedUi)) {
       return savedUi as SupportedLanguageCode;
     }
     return DEFAULT_LANGUAGE;
@@ -131,7 +131,7 @@ export function App() {
   // Sync speech state with SpeechOutputService
   useEffect(() => {
     const unsub = SpeechOutputService.subscribe((info) => {
-      setSpeakingMessageId(info.state === 'playing' || info.state === 'paused' ? info.currentMessageId : null);
+      setSpeakingMessageId(info.state === 'speaking' || info.state === 'paused' ? info.currentMessageId : null);
     });
     return unsub;
   }, []);
@@ -454,13 +454,25 @@ export function App() {
       });
 
       const asstTimeStr = getCurrentTime();
-      const assistantMsg: MessageItem = {
-        id: generateMessageId('asst'),
-        sender: 'assistant',
-        assistantData: result.response,
-        timestamp: asstTimeStr,
-      };
-      updateMessagesAndConvo([...currentMsgList, assistantMsg]);
+      if (result.response?.isError) {
+        const errMsg: MessageItem = {
+          id: generateMessageId('err'),
+          sender: 'assistant',
+          isError: true,
+          failedQuery: queryText,
+          text: result.response.shortAnswer || result.response.summary || t.errorMessage,
+          timestamp: asstTimeStr,
+        };
+        updateMessagesAndConvo([...currentMsgList, errMsg]);
+      } else {
+        const assistantMsg: MessageItem = {
+          id: generateMessageId('asst'),
+          sender: 'assistant',
+          assistantData: result.response,
+          timestamp: asstTimeStr,
+        };
+        updateMessagesAndConvo([...currentMsgList, assistantMsg]);
+      }
     } catch (err: any) {
       console.error('Query error:', err);
       const errTimeStr = getCurrentTime();

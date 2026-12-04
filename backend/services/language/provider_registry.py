@@ -38,7 +38,7 @@ class ProviderRegistry:
                     "name": "SahyogSetu Statutory Term Translator",
                     "type": "grounded_lexicon",
                     "configured": True,
-                    "supported_languages": ["en", "hi", "pa", "doi", "bgc"],
+                    "supported_languages": ["en", "hi", "pa", "doi"],
                     "status": "operational",
                 },
             ],

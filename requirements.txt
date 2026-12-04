@@ -21,3 +21,5 @@ aiofiles==25.1.0
 anyio==4.16.0
 Pillow==13.0.0
 PyYAML==6.0.3
+google-genai>=1.0.0
+python-dotenv>=1.0.0

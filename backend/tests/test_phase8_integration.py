@@ -375,9 +375,9 @@ def run_phase8_tests():
         asr_cap_hi = run_coro(get_asr_capabilities(language="hi"))
         assert asr_cap_hi["is_native_supported"] is True, "Journey 7: Hindi ASR capability should be natively supported"
 
-        asr_cap_bgc = run_coro(get_asr_capabilities(language="bgc"))
-        assert asr_cap_bgc["is_native_supported"] is False, "Journey 7: Haryanvi (bgc) must report is_native_supported=False"
-        assert "Haryanvi" in asr_cap_bgc["disclaimer"], "Journey 7: Haryanvi disclaimer must explain audio alternative policy"
+        asr_cap_doi = run_coro(get_asr_capabilities(language="doi"))
+        assert asr_cap_doi["is_native_supported"] is False, "Dogri voice recognition must remain unavailable"
+        assert "unavailable" in asr_cap_doi["disclaimer"].lower()
 
         # 2. TTS Generation for Hindi
         tts_req = TTSGenerateRequest(

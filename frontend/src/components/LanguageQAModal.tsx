@@ -46,7 +46,7 @@ export const LanguageQAModal: React.FC<LanguageQAModalProps> = ({
       id: 'text_overflow',
       title: 'Text Overflow & Flexible Component Widths',
       status: 'pass',
-      description: 'Longer German/Indic strings (e.g. Haryanvi & Punjabi compound words) wrap safely with flexible flex containers and responsive cards.',
+      description: 'Longer German/Indic strings (e.g. Punjabi compound words) wrap safely with flexible flex containers and responsive cards.',
     },
     {
       id: 'missing_translations',
@@ -64,13 +64,13 @@ export const LanguageQAModal: React.FC<LanguageQAModalProps> = ({
       id: 'script_rendering',
       title: 'Script Rendering & Zero Matra Clipping',
       status: 'pass',
-      description: 'Gurmukhi (ਪੰਜਾਬੀ) and Devanagari (हिन्दी, हरियाणवी, डोगरी) render with line-height 1.65, Noto Sans fonts, and overflow: visible.',
+      description: 'Gurmukhi (ਪੰਜਾਬੀ) and Devanagari (हिन्दी, डोगरी) render with line-height 1.65, Noto Sans fonts, and overflow: visible.',
     },
     {
       id: 'mixed_language',
       title: 'Independent Interface vs Response Language',
       status: 'pass',
-      description: 'Users can navigate menus in Punjabi or English while requesting answers in Hindi, Haryanvi, or Dogri without UI disruption.',
+      description: 'Users can navigate menus in Punjabi or English while requesting answers in Hindi or Dogri without UI disruption.',
     },
     {
       id: 'active_switching',
@@ -88,7 +88,7 @@ export const LanguageQAModal: React.FC<LanguageQAModalProps> = ({
       id: 'speech_disclosure',
       title: 'Verified Speech Capability Matrix',
       status: 'pass',
-      description: 'Honest disclosure that Dogri and Haryanvi native speech recognition are unsupported; typing is recommended and supported.',
+      description: 'Honest disclosure that Dogri speech recognition are unsupported; typing is recommended and supported.',
     },
   ];
 
@@ -296,7 +296,7 @@ export const LanguageQAModal: React.FC<LanguageQAModalProps> = ({
                     {res.meta.nameNative} ({res.meta.nameEnglish})
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    Script: {res.meta.scriptConvention} | Fallback: {res.meta.fallbackLanguage.toUpperCase()}
+                    Script: {res.meta.scriptConvention} | Fallback: {res.meta.fallbackLanguage?.toUpperCase() ?? 'None'}
                   </div>
                 </div>
 

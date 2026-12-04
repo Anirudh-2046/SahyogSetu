@@ -8,7 +8,7 @@
  * 4. Verified Speech Recognition / Synthesis Capabilities
  */
 
-export type SupportedLanguageCode = 'pa' | 'hi' | 'en' | 'bgc' | 'doi';
+export type SupportedLanguageCode = 'pa' | 'hi' | 'en' | 'doi';
 
 export interface LanguageMeta {
   code: SupportedLanguageCode;
@@ -19,7 +19,7 @@ export interface LanguageMeta {
   acceptedInputTypes: string[];
   fontFamily: string;
   dir: 'ltr';
-  fallbackLanguage: SupportedLanguageCode;
+  fallbackLanguage: SupportedLanguageCode | null;
   speechRecognitionCode: string | null;
   speechSynthesisCode: string | null;
   capabilities: {
@@ -113,35 +113,6 @@ export const SUPPORTED_LANGUAGES: Record<SupportedLanguageCode, LanguageMeta> = 
       native: 'Official authoritative text language for Supreme Court/High Court judgments, RBI circulars, and Model Byelaws.',
     },
   },
-  bgc: {
-    code: 'bgc',
-    nameEnglish: 'Haryanvi',
-    nameNative: 'हरियाणवी',
-    script: 'Devanagari',
-    scriptConvention: 'Devanagari script (हरियाणवी देवनागरी) with Romanized input support',
-    acceptedInputTypes: ['Devanagari (हरियाणवी देवनागरी)', 'Romanized Haryanvi (e.g., "Haryana PACS me member kiyan bana jaave")'],
-    fontFamily: '"Noto Sans Devanagari", sans-serif',
-    dir: 'ltr',
-    fallbackLanguage: 'hi',
-    speechRecognitionCode: 'hi-IN', // Uses Hindi phonetic acoustic model
-    speechSynthesisCode: 'hi-IN',
-    capabilities: {
-      textQuery: true,
-      speechInput: true,
-      speechOutput: true,
-      speechInputType: 'fallback_phonetic',
-      speechOutputType: 'fallback_phonetic',
-    },
-    capabilityNotice: {
-      en: 'Note: Web browsers lack a dedicated Haryanvi acoustic model. Speech recognition uses Hindi phonetics as a fallback. Devanagari or Romanized typing is recommended for accuracy.',
-      hi: 'सूचना: वेब ब्राउज़र में हरियाणवी के लिए अलग ध्वन्यात्मक मॉडल नहीं है। आवाज पहचान हिंदी ध्वनियों का उपयोग करती है। देवनागरी अथवा रोमन टाइपिंग अधिक सटीक है।',
-      pa: 'ਨੋਟ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਹਰਿਆਣਵੀ ਦਾ ਵੱਖਰਾ ਵਾਇਸ ਮਾਡਲ ਨਹੀਂ ਹੈ। ਲਿਖ ਕੇ ਪੁੱਛਣਾ ਵੱਧ ਸਹੀ ਨਤੀਜੇ ਦਿੰਦਾ ਹੈ।',
-    },
-    regionalDialectNotes: {
-      en: 'Spoken across Haryana, western UP, and Delhi rural belt. Statutory citations reference the Haryana Co-operative Societies Act 1984.',
-      native: 'हरियाणा, पश्चिमी उत्तर प्रदेश और ग्रामीण दिल्ली में व्यापक रूप से प्रयुक्त बोली। वैधानिक संदर्भ हरियाणा सहकारी अधिनियम 1984 से लिए जाते हैं।',
-    },
-  },
   doi: {
     code: 'doi',
     nameEnglish: 'Dogri',
@@ -155,7 +126,7 @@ export const SUPPORTED_LANGUAGES: Record<SupportedLanguageCode, LanguageMeta> = 
     ],
     fontFamily: '"Noto Sans Devanagari", sans-serif',
     dir: 'ltr',
-    fallbackLanguage: 'hi',
+    fallbackLanguage: null,
     speechRecognitionCode: null, // Standard Web Speech API does not support Dogri
     speechSynthesisCode: null,
     capabilities: {
@@ -166,7 +137,7 @@ export const SUPPORTED_LANGUAGES: Record<SupportedLanguageCode, LanguageMeta> = 
       speechOutputType: 'unsupported',
     },
     capabilityNotice: {
-      en: 'Honest Disclosure: Web browsers and standard speech engines currently do not support Dogri speech recognition or synthesis. Text queries in Dogri (Devanagari or Romanized) are fully supported.',
+      en: 'Dogri voice recognition is unavailable. You can type your question in Dogri (Devanagari) instead.',
       hi: 'ईमानदार सूचना: वेब ब्राउज़र और सामान्य स्पीच इंजन वर्तमान में डोगरी वॉइस पहचान का समर्थन नहीं करते हैं। डोगरी (देवनागरी अथवा रोमन) में लिखित प्रश्न पूरी तरह समर्थित हैं।',
       pa: 'ਸਪੱਸ਼ਟ ਸੂਚਨਾ: ਵੈੱਬ ਬ੍ਰਾਊਜ਼ਰਾਂ ਵਿੱਚ ਡੋਗਰੀ ਆਵਾਜ਼ ਪਛਾਣ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਲਿਖਤੀ ਸਵਾਲ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸਮਰਥਿਤ ਹਨ।',
     },

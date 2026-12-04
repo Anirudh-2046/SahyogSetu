@@ -37,7 +37,7 @@ async def main():
 
     print("\n=== 5. TESTING MULTILINGUAL SUMMARIES & 'WHY AM I SEEING THIS?' ===")
     sample_item_id = feed["items"][0]["news_id"]
-    for lang in ["en", "hi", "pa", "doi", "bgc"]:
+    for lang in ["en", "hi", "pa", "doi"]:
         f_lang = await news_service.get_news_feed(jurisdiction="all", language=lang, limit=1)
         item = f_lang["items"][0]
         print(f"Language [{lang.upper()}]:")

@@ -74,7 +74,7 @@ class DocumentService:
 
         # 3. Detect script and declared language
         detected_lang = TextCleaner.detect_script_language(extracted_text)
-        eff_lang = language if language in ["en", "hi", "pa", "doi", "bgc"] else detected_lang
+        eff_lang = language if language in ["en", "hi", "pa", "doi"] else detected_lang
 
         # 4. Clean pages using TextCleaner
         cleaned_lines = TextCleaner.clean_pages(pages_raw)

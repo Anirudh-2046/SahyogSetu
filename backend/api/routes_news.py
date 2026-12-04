@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api/news", tags=["News"])
 @router.get("")
 async def get_news(
     jurisdiction: str = Query("all", description="Jurisdiction filter: all, central, punjab, haryana, jk"),
-    language: str = Query("en", description="Interface language: en, hi, pa, doi, bgc"),
+    language: str = Query("en", description="Interface language: en, hi, pa, doi"),
     category: Optional[str] = Query(None, description="Cooperative category sector filter"),
     department: Optional[str] = Query(None, description="Department name substring filter"),
     document_type: Optional[str] = Query(None, description="Document type filter: official_document, pdf, article"),
@@ -54,7 +54,7 @@ async def get_news(
     if jurisdiction not in valid_jurisdictions:
         jurisdiction = "all"
 
-    valid_languages = ["en", "hi", "pa", "doi", "bgc"]
+    valid_languages = ["en", "hi", "pa", "doi"]
     if language not in valid_languages:
         language = "en"
 
@@ -83,7 +83,7 @@ async def get_news_system_status():
             "haryana": count_news("haryana"),
             "jk": count_news("jk"),
         },
-        "supported_languages": ["en", "hi", "pa", "doi", "bgc"],
+        "supported_languages": ["en", "hi", "pa", "doi"],
         "scheduler": news_scheduler.get_status(),
         "verification_summary": {
             "verified_official_sources": verification_summary["verified_official_sources"],

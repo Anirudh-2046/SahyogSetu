@@ -14,8 +14,7 @@ LANGUAGE_ASR_METADATA = {
     "en": {"supported": True, "provider": "Bhashini / Web Speech", "native": True},
     "hi": {"supported": True, "provider": "Bhashini / Web Speech", "native": True},
     "pa": {"supported": True, "provider": "Bhashini / Web Speech", "native": True},
-    "doi": {"supported": False, "provider": "Bhashini ULCA (Requires Credentials)", "native": True, "notice": "Dogri ASR requires active Bhashini model credentials. Typing is recommended."},
-    "bgc": {"supported": False, "provider": "Hindi Phonetic Fallback", "native": False, "notice": "Native Haryanvi acoustic model is unavailable across standard providers. Hindi acoustic model used as phonetic fallback."},
+    "doi": {"supported": False, "provider": "unavailable", "native": False, "notice": "Dogri voice recognition is unavailable. Type your question in Dogri instead."},
 }
 
 class ASRService:

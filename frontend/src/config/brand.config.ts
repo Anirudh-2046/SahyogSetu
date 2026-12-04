@@ -32,7 +32,7 @@ export const BRAND_CONFIG: BrandConfig = {
     pa: "ਸਹਿਯੋਗ ਸੇਤੂ",
     hi: "सहयोग सेतु",
     en: "SahyogSetu",
-    bgc: "सहयोग सेतु",
+    
     doi: "सहयोग सेतु",
   },
   subtitle: "Cooperative Governance & Legal Assistance",
@@ -40,7 +40,7 @@ export const BRAND_CONFIG: BrandConfig = {
     pa: "ਸਹਿਕਾਰੀ ਸ਼ਾਸਨ ਅਤੇ ਕਾਨੂੰਨੀ ਸਹਾਇਤਾ ਸੇਤੂ",
     hi: "सहकारी शासन एवं कानूनी सहायता सेतु",
     en: "Cooperative Governance & Legal Assistance",
-    bgc: "सहकारी शासन अर कानूनी मदद सेतु",
+    
     doi: "सहकारी शासन ते कानूनी सहायता सेतु",
   },
   version: "1.0.0 (Step 3 RAG Edition)",

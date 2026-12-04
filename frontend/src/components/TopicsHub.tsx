@@ -54,10 +54,7 @@ export const TopicsHub: React.FC<TopicsHubProps> = ({
           'Can the PACS managing committee arbitrarily reject a membership application?',
           'What are the audit and inspection rules under PACS Model Bye-laws?',
         ],
-        bgc: [
-          'हरियाणा म्ह पैक्स का पक्का मेंबर बणन खातर के-के योग्यता चाहिये?',
-          'कमेटी अर्जी खारिज कर दे तै रजिस्ट्रार धोरै किकण जावैं?',
-        ],
+        
         doi: [
           'पैक्स सभा दा मेंबर बनन लेई केह् नियम न?',
           'कमेटी फैसला नेईं करे तां रजिस्ट्रार कोल अपील कि\'यां करचे?',
@@ -83,10 +80,7 @@ export const TopicsHub: React.FC<TopicsHubProps> = ({
           'What are the terms for KCC interest subvention (effective 4% p.a.) under MISS guidelines?',
           'What is the separate KCC limit and rules for animal husbandry and dairy farmers?',
         ],
-        bgc: [
-          'केसीसी पै 4% ब्याज दर खातर कर्जा कदों ताहीं तारणा पड़े सै?',
-          'ढोर-डंगर (पशुपालन) खातर 2 लाख ताहीं केसीसी किकण बणै सै?',
-        ],
+        
         doi: [
           'KCC ब्याज सबवेंशन च 4% सालाना दर लेई केह् शर्तां न?',
         ],
@@ -111,9 +105,7 @@ export const TopicsHub: React.FC<TopicsHubProps> = ({
           'How to report localized crop loss within 72 hours under PMFBY 2023 guidelines?',
           'What are the claim guidelines for post-harvest crop damage up to 14 days?',
         ],
-        bgc: [
-          'ओलावृष्टि या जलभराव तै फसल खराब हो ज्यावै तै 72 घंटे म्ह सूचना किकण देणी होवै सै?',
-        ],
+        
         doi: [
           'PMFBY फसल बीमा च 72 घैंटे दे अंदर नुकसान दी सूचना कि\'यां देनी?',
         ],
@@ -138,9 +130,7 @@ export const TopicsHub: React.FC<TopicsHubProps> = ({
           'How to file an arbitration dispute u/s 55/56 before the Registrar for financial irregularities?',
           'What is the procedure to file a grievance before the Cooperative Ombudsman in Form VI?',
         ],
-        bgc: [
-          'सोसायटी म्ह गबन होण पै रजिस्ट्रार धोरै धारा 55/56 म्ह अर्जी किकण लावैं?',
-        ],
+        
         doi: [
           'सोसायटी दे झगड़े लेई धारा 55/56 च रजिस्ट्रार कोल शिकायत कि\'यां दर्ज करचे?',
         ],

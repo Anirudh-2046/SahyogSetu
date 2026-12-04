@@ -1,6 +1,6 @@
 """
 Multilingual Language Identifier for SahyogSetu
-Accurately identifies English, Hindi, Punjabi, Dogri, and Haryanvi
+Accurately identifies English, Hindi, Punjabi, and Dogri
 using Unicode script boundaries and linguistic dialect markers.
 Computes confidence scores without guessing.
 """
@@ -12,10 +12,6 @@ PUNJABI_REGEX = re.compile(r"[\u0A00-\u0A7F]")
 DEVANAGARI_REGEX = re.compile(r"[\u0900-\u097F]")
 LATIN_REGEX = re.compile(r"[a-zA-Z]")
 
-HARYANVI_MARKERS = {
-    "सै", "सैं", "म्ह", "किकण", "कित", "घराणां", "आदमियां", "बणाणा", "खातर",
-    "थारे", "म्हारा", "कै", "लागै", "होवै", "पाछै", "मिलज्यावै", "रपट",
-}
 
 DOGRI_MARKERS = {
     "न", "कुत्थै", "किन्नी", "कन्ने", "आह्ले", "पौंदी", "होंदा", "मते", "घट्टੋ",
@@ -28,7 +24,7 @@ class LanguageIdentifier:
     def identify(self, text: str, user_preference: str = None) -> Tuple[str, float, Dict[str, Any]]:
         """
         Returns (language_code, confidence, debug_info).
-        Language codes: en, hi, pa, doi, bgc.
+        Language codes: en, hi, pa, doi.
         """
         if not text or not text.strip():
             return "en", 0.0, {"reason": "empty"}
@@ -62,17 +58,11 @@ class LanguageIdentifier:
             conf = min(0.99, max(0.85, gurmukhi_chars / total_chars))
             return "pa", round(conf, 2), {"source": "rule_fallback", "script": "Gurmukhi", "chars": gurmukhi_chars}
 
-        # Devanagari Script (Hindi vs Dogri vs Haryanvi)
+        # Devanagari Script (Hindi vs Dogri)
         if DEVANAGARI_REGEX.search(raw):
-            if user_preference and user_preference.lower() in ["doi", "bgc"]:
+            if user_preference and user_preference.lower() in ["doi"]:
                 return user_preference.lower(), 0.95, {"source": "rule_fallback", "script": "Devanagari", "dialect_ethics": True}
-
-            haryanvi_matches = words.intersection(HARYANVI_MARKERS)
             dogri_matches = words.intersection(DOGRI_MARKERS)
-
-            if len(haryanvi_matches) >= 1 and len(haryanvi_matches) >= len(dogri_matches):
-                conf = min(0.95, 0.70 + (0.08 * len(haryanvi_matches)))
-                return "bgc", round(conf, 2), {"source": "rule_fallback", "dialect": "Haryanvi", "matched_markers": list(haryanvi_matches)}
 
             if len(dogri_matches) >= 1:
                 conf = min(0.95, 0.70 + (0.08 * len(dogri_matches)))

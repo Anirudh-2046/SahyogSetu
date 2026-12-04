@@ -8,7 +8,7 @@ Tests:
 5. Out-of-Scope / Uncertain Queries Fallback Logic
 6. Deterministic Section Number and Numeric Extraction Guarantee
 7. News Category Classification on Official Press Releases
-8. Multilingual Language Identification & Dialect Ethics (Dogri/Haryanvi preservation)
+8. Multilingual Language Identification & Dialect Ethics (Dogri preference preservation)
 9. Strict Jurisdiction Boundary & Zero Cross-State Retrieval Guarantee
 10. Retrieval Reranker Benchmark Results & Baseline Decision Verification
 """
@@ -224,11 +224,9 @@ def test_08_language_identification_dialect_ethics():
     assert res_doi["user_preference_respected"] is True
     print("  ✓ Dogri dialect ethics honored (user preference 'doi' never overridden to 'hi')")
 
-    # 4. Haryanvi with user preference bgc: MUST PRESERVE user preference
-    res_bgc = language_predictor.predict_language("सहकारी समिति बणाणा खातर फार्म कित्तै जमा करणा सै?", user_preference="bgc")
-    assert res_bgc["detected_language"] == "bgc"
-    assert res_bgc["user_preference_respected"] is True
-    print("  ✓ Haryanvi dialect ethics honored (user preference 'bgc' never overridden to 'hi')")
+    # Historical classifier output for the retired language is normalized to Hindi.
+    res_legacy = language_predictor.predict_language("sahkari samiti", user_preference="bgc")
+    assert res_legacy["detected_language"] != "bgc"
 
     # 5. Romanized Hindi (Hinglish)
     res_hin_rom = language_predictor.predict_language("nayi sahkari samiti register karne ke liye kitne sadasya chahiye")

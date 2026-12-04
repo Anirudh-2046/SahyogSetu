@@ -5,7 +5,7 @@ Implements Phase 5.4: Speech-to-Text with:
 2. Live Bhashini ASR Integration: routes to MeitY ULCA ASR when credentials are configured.
 3. Honest Confidence Reporting: returns confidence score ONLY when reported by provider; never invents synthetic numbers.
 4. Transparent Fallback Identification: explicitly distinguishes Bhashini ULCA from Browser Web Speech fallback.
-5. Dialect Ethics: clearly reports unsupported status for Dogri/Haryanvi when native models are absent.
+5. Dogri is text-only; unsupported language codes are rejected without substituting a different language.
 """
 
 import base64
@@ -43,7 +43,19 @@ class ASRService:
     def get_capabilities(self, language: str = "hi") -> Dict[str, Any]:
         """Returns honest capability disclosure for the specified language."""
         lang = language.lower().strip()
-        meta = LANGUAGE_CAPABILITY_MATRIX.get(lang, LANGUAGE_CAPABILITY_MATRIX["en"])
+        meta = LANGUAGE_CAPABILITY_MATRIX.get(lang)
+        if meta is None:
+            return {
+                "language": lang,
+                "language_name": lang,
+                "is_native_supported": False,
+                "provider": "unavailable",
+                "disclaimer": "Voice recognition is unavailable for this language.",
+                "bhashini_configured": self.bhashini.is_configured(),
+                "supported_formats": list(SUPPORTED_FORMATS),
+                "max_file_size_bytes": MAX_AUDIO_SIZE_BYTES,
+                "max_duration_seconds": 60,
+            }
         bhashini_ok = self.bhashini.is_configured()
 
         return {
@@ -101,18 +113,26 @@ class ASRService:
         target_lang = language.lower().strip()
         meta = LANGUAGE_CAPABILITY_MATRIX.get(target_lang)
 
-        # 3. Dialect Ethics Gate for Unsupported Regional Languages
-        if target_lang == "bgc":
+        # 3. Dogri has no configured ASR path; do not attempt provider calls or locale substitution.
+        if target_lang == "doi":
             return {
-                "status": "fallback_client_speech",
+                "status": "unavailable",
                 "transcript": "",
-                "language": "bgc",
-                "provider": "Hindi Phonetic Fallback / Browser Web Speech",
+                "language": "doi",
+                "provider": "unavailable",
                 "confidence": None,
-                "message": (
-                    "Native Haryanvi speech acoustic model is unavailable. "
-                    "Using Hindi acoustic model as phonetic fallback. Please review transcription before submitting."
-                ),
+                "message": "Dogri voice recognition is unavailable. Type your question in Dogri instead.",
+                "requires_user_review": True,
+            }
+
+        if not meta or not meta.get("asr_supported"):
+            return {
+                "status": "unavailable",
+                "transcript": "",
+                "language": target_lang,
+                "provider": "unavailable",
+                "confidence": None,
+                "message": "Voice recognition is unavailable for this language. Type your question instead.",
                 "requires_user_review": True,
             }
 

@@ -5,7 +5,6 @@ Supports detection of:
 - Hindi (hi)
 - Punjabi (pa, Gurmukhi script)
 - Dogri (doi, Devanagari dialectal markers)
-- Haryanvi (bgc, Bangru/Haryanvi Devanagari markers)
 Does not force low-confidence classifications.
 """
 
@@ -22,11 +21,6 @@ class LanguageDetector:
         r"\bसद्दा\b", r"\bच\b", r"\bमैम्बरें\b", r"\bसमितियें\b"
     ]
 
-    HARYANVI_MARKERS = [
-        r"\bसैं\b", r"\bसै\b", r"\bखातर\b", r"\bहोवैगा\b", r"\bकऱ्या\b", r"\bगैल\b",
-        r"\bतैं\b", r"\bम्ह\b", r"\bम्हारा\b", r"\bथारा\b", r"\bआले\b", r"\bलाणी\b",
-        r"\bहोग्या\b", r"\bबणाए\b", r"\bमिलैगी\b", r"\bबखत\b"
-    ]
 
     HINDI_MARKERS = [
         r"\bहै\b", r"\bहैं\b", r"\bहोगा\b", r"\bगया\b", r"\bगए\b", r"\bके लिए\b",
@@ -37,7 +31,7 @@ class LanguageDetector:
     def detect(cls, text: str) -> Tuple[str, float]:
         """
         Returns (language_code, confidence).
-        language_code is one of: 'en', 'hi', 'pa', 'doi', 'bgc'
+        language_code is one of: 'en', 'hi', 'pa', 'doi'
         """
         if not text or not text.strip():
             return "en", 0.5
@@ -61,16 +55,12 @@ class LanguageDetector:
             conf = min(0.99, 0.7 + (latin_chars / total_letters) * 0.3)
             return "en", round(conf, 2)
 
-        # Devanagari script -> Distinguish Hindi vs Dogri vs Haryanvi
+        # Devanagari script -> Distinguish Hindi vs Dogri
         if devanagari_chars / total_letters > 0.4:
             dogri_score = sum(1 for m in cls.DOGRI_MARKERS if re.search(m, text))
-            haryanvi_score = sum(1 for m in cls.HARYANVI_MARKERS if re.search(m, text))
             hindi_score = sum(1 for m in cls.HINDI_MARKERS if re.search(m, text))
-
-            if dogri_score > haryanvi_score and dogri_score >= 2:
+            if dogri_score >= 2:
                 return "doi", 0.85
-            if haryanvi_score > dogri_score and haryanvi_score >= 2:
-                return "bgc", 0.85
             
             # Default Devanagari is Hindi with high confidence
             return "hi", 0.92

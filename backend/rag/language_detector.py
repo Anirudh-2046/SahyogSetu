@@ -18,6 +18,10 @@ ROMANIZED_PUNJABI_PATTERNS = [
     r"\b(fasal|bima|arzi|farad|jambandi|chona|jhangra)\b",
 ]
 
+ROMANIZED_DOGRI_PATTERNS = [
+    r"\b(dogri|kanni|kanne|aaste|leyi|geya|chahida|sabhna|jammu)\b",
+]
+
 class LanguageDetector:
     """Detects query language, script, and Romanized transliterations."""
 
@@ -57,9 +61,22 @@ class LanguageDetector:
             }
 
         if devanagari_chars > 2 and (devanagari_chars / max(total_script_chars, 1)) > 0.3:
-            # Devanagari script is shared by Hindi, Dogri, and Haryanvi.
-            # Respect user's explicitly selected language (doi or bgc) rather than forcing to Hindi.
-            devanagari_lang = interface_language.lower() if interface_language.lower() in ["doi", "bgc"] else "hi"
+            # Devanagari script is shared by Hindi, Marathi, and Dogri.
+            marathi_markers = [
+                "आहे", "आहेत", "नाही", "कसे", "काय", "मध्ये", "साठी", "नोंदणी",
+                "संस्था", "माहिती", "किंवा", "येथे", "तुम्ही", "मराठी",
+            ]
+            dogri_markers = [
+                "कन्नै", "कन्ने", "आस्ते", "लैई", "तुसेंगी", "सकै", "कीता", "कीती",
+                "गेआ", "नेईं", "डोगरी", "सभना", "तुंदा", "साढ़े", "ओह्", "एह्",
+            ]
+            dogri_word_hits = len(re.findall(r"(?:^|\s)(?:च|ऐ|गी|दा|दी|दे)(?=\s|$)", normalized))
+            if interface_language.lower() == "doi" or any(m in normalized for m in dogri_markers) or dogri_word_hits >= 2:
+                devanagari_lang = "doi"
+            elif interface_language.lower() == "mr" or any(m in normalized for m in marathi_markers):
+                devanagari_lang = "mr"
+            else:
+                devanagari_lang = "hi"
             return {
                 "detected_language": devanagari_lang,
                 "script": "Devanagari",
@@ -79,8 +96,18 @@ class LanguageDetector:
 
         # 2. Latin Script Analysis: Check for Romanized Indic words
         q_lower = normalized.lower()
+        is_doi_romanized = any(re.search(p, q_lower) for p in ROMANIZED_DOGRI_PATTERNS)
         is_hin_romanized = any(re.search(p, q_lower) for p in ROMANIZED_HINDI_PATTERNS)
         is_pan_romanized = any(re.search(p, q_lower) for p in ROMANIZED_PUNJABI_PATTERNS)
+
+        if is_doi_romanized:
+            return {
+                "detected_language": "doi",
+                "script": "Latin",
+                "is_romanized": True,
+                "confidence": 0.85,
+                "normalized_query": normalized,
+            }
 
         if is_pan_romanized:
             return {
@@ -122,19 +149,44 @@ class LanguageDetector:
     def resolve_priority_language(cls, user_selected_language: Optional[str], query: str) -> str:
         """
         Enforces strict language-selection priority:
-        1. Explicit user-selected response language ('hi', 'pa', 'en', 'doi', 'bgc')
+        1. Explicit user-selected response language ('hi', 'pa', 'en', 'doi')
         2. Detected query language if user language is not selected or empty or 'auto'
         3. Configured default language ('en')
         """
-        valid_langs = {"en", "hi", "pa", "doi", "bgc"}
+        valid_langs = {"en", "hi", "mr", "pa", "doi"}
+        q_lower = (query or "").lower()
+
+        # Check explicit language request inside query text
+        if any(p in q_lower for p in ["in dogri", "dogri me", "dogri mein", "डोगरी में", "डोगरी च"]):
+            return "doi"
+        if any(p in q_lower for p in ["in hindi", "hindi me", "hindi mein", "हिंदी में", "हिन्दी में"]):
+            return "hi"
+        if any(p in q_lower for p in ["in marathi", "मराठीत", "मराठी मध्ये", "मराठीमध्ये"]):
+            return "mr"
+        if any(p in q_lower for p in ["in punjabi", "ਪੰਜਾਬੀ ਵਿੱਚ", "punjabi vich", "पंजाबी में"]):
+            return "pa"
+        if any(p in q_lower for p in ["in english", "अंग्रेजी में", "इंग्लिश में", "ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ"]):
+            return "en"
+
+        det = cls.detect(query, interface_language=user_selected_language or "en")
+        detected = det.get("detected_language", "").lower().strip()
+        is_native_indic = det.get("script") in ("Devanagari", "Gurmukhi")
+
         if user_selected_language:
             cleaned = user_selected_language.lower().strip()
+            # If user has default 'en' UI selected but typed in Devanagari/Gurmukhi, follow the query's language
+            if cleaned == "en" and is_native_indic and detected in valid_langs:
+                return detected
             if cleaned in valid_langs:
+                # If user selected 'hi' but query is clearly Dogri or Marathi Devanagari, honour detected language
+                if cleaned == "hi" and detected in ("doi", "mr"):
+                    return detected
+                # If user selected 'hi' or 'doi' but typed in Gurmukhi, follow Gurmukhi -> 'pa'
+                if det.get("script") == "Gurmukhi":
+                    return "pa"
                 return cleaned
 
         # Priority 2: Detected query language
-        det = cls.detect(query, interface_language="en")
-        detected = det.get("detected_language", "").lower().strip()
         if detected in valid_langs:
             return detected
 
@@ -165,8 +217,8 @@ class LanguageDetector:
         gurmukhi_chars = len(re.findall(r"[\u0A00-\u0A7F]", clean))
         latin_chars = len(re.findall(r"[A-Za-z]", clean))
 
-        if tgt in ["hi", "bgc", "doi"]:
-            # Devanagari script is expected for Hindi, Haryanvi, Dogri
+        if tgt in ["hi", "doi"]:
+            # Devanagari script is expected for Hindi and Dogri
             # Allow some English statutory act names / acronyms, but require >= 50% Devanagari
             ratio = devanagari_chars / total_chars
             is_consistent = ratio >= 0.45 or (total_chars < 30 and devanagari_chars > 0)

@@ -1,8 +1,8 @@
 """
 Language Inference Engine for SahyogSetu
-Loads language_model.joblib and identifies languages: en, hi, pa, doi, bgc.
+Loads language_model.joblib and identifies languages: en, hi, pa, doi.
 Strictly enforces Dialect Ethics:
-- If text is written in Devanagari and user explicitly chose Dogri (doi) or Haryanvi (bgc),
+- If text is written in Devanagari and user explicitly chose Dogri (doi),
   never override user preference to Hindi (hi).
 - Detects Romanized Indic queries (Hinglish/Pinglish).
 """
@@ -58,8 +58,8 @@ class LanguagePredictor:
         user_preference: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Identifies language code (en, hi, pa, doi, bgc).
-        Respects dialect ethics for Dogri and Haryanvi when user preference is explicitly set.
+        Identifies language code (en, hi, pa, doi).
+        Respects dialect ethics for Dogri when user preference is explicitly set.
         """
         if not text or not text.strip():
             return {
@@ -103,6 +103,10 @@ class LanguagePredictor:
             ml_conf = 0.50
             prob_dict = {}
 
+        # The historical classifier still contains a bgc class; map it to standard Hindi.
+        if ml_pred == "bgc":
+            ml_pred = "hi"
+
         # 3. Dialect Ethics and Script Consistency Enforcement
         effective_lang = ml_pred
         confidence = ml_conf
@@ -112,12 +116,12 @@ class LanguagePredictor:
             confidence = max(ml_conf, 0.98)
 
         elif is_devanagari:
-            # Devanagari script is shared by Hindi, Dogri, and Haryanvi
-            if user_pref in ["doi", "bgc"]:
-                # NEVER force user preference to Hindi if user explicitly chose Dogri/Haryanvi
+            # Devanagari script is shared by Hindi and Dogri
+            if user_pref in ["doi"]:
+                # NEVER force user preference to Hindi if user explicitly chose Dogri
                 effective_lang = user_pref
                 confidence = max(ml_conf, 0.95)
-            elif ml_pred in ["doi", "bgc", "hi"]:
+            elif ml_pred in ["doi", "hi"]:
                 effective_lang = ml_pred
             else:
                 effective_lang = "hi"

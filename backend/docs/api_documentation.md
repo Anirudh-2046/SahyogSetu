@@ -40,7 +40,7 @@
 *Fields:*
 - `query` (str, required): Natural language citizen question (max 2,000 chars).
 - `jurisdiction` (str, optional): `"all"`, `"central"`, `"punjab"`, `"haryana"`, `"jk"` (defaults to `"all"`).
-- `language` (str, optional): `"en"`, `"hi"`, `"pa"`, `"doi"`, `"bgc"` (defaults to `"en"`).
+- `language` (str, optional): `"en"`, `"hi"`, `"pa"`, `"doi"` (defaults to `"en"`).
 - `conversationId` (str, optional): UUID of active thread for message persistence.
 
 **Success Response (HTTP 200 OK):**
@@ -222,7 +222,7 @@
 **Purpose:** Retrieves official government news, notifications, and circulars with faceted filters.
 **Query Parameters:**
 - `jurisdiction` (str, optional): `"all"`, `"central"`, `"punjab"`, `"haryana"`, `"jk"`.
-- `language` (str, optional): `"en"`, `"hi"`, `"pa"`, `"doi"`, `"bgc"`.
+- `language` (str, optional): `"en"`, `"hi"`, `"pa"`, `"doi"`.
 - `category` (str, optional): Sector filter (`"coop_laws_regulations"`, `"agri_credit_kcc"`, etc.).
 - `limit` (int, optional): Items per page (default 20, max 100).
 - `offset` (int, optional): Pagination offset.
