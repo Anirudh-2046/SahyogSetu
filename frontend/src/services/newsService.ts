@@ -10,10 +10,10 @@
  *    - Government of Jammu & Kashmir (jk.gov.in / rcscoop.jk.gov.in)
  * 2. Distinguishes official government announcements from reputable media reports.
  * 3. Jurisdiction filtering:
- *    - All: Central + Punjab + Haryana + J&K
+ *    - All: Central + Punjab + J&K (active dashboard jurisdictions)
  *    - Central: Central only
  *    - Punjab: Punjab + Central (excludes Haryana, J&K)
- *    - Haryana: Haryana + Central (excludes Punjab, J&K)
+ *    - Haryana: Haryana + Central (explicit jurisdiction only)
  *    - J&K: J&K + Central (excludes Punjab, Haryana)
  * 4. Grounded "Why am I seeing this update?" explanation based strictly on metadata.
  * 5. Transparent source status: live API query with cached verified gazette records fallback.
@@ -21,7 +21,7 @@
 
 import type { JurisdictionCode } from '../components/Header';
 import type { SupportedLanguageCode } from '../config/languages';
-import apiClient from './apiClient';
+import apiClient from './apiClient.ts';
 
 export type NewsSourceType = 'official_announcement' | 'media_report';
 
@@ -681,7 +681,7 @@ class NewsServiceSingleton {
    * Retrieves verified news items filtered strictly by the requested jurisdiction.
    *
    * Rules:
-   * - 'all': Central + Punjab + Haryana + J&K
+   * - 'all': Central + Punjab + J&K
    * - 'central': Central only
    * - 'punjab': Punjab + Central (excludes Haryana, J&K)
    * - 'haryana': Haryana + Central (excludes Punjab, J&K)
@@ -698,27 +698,58 @@ class NewsServiceSingleton {
     // 1. Attempt to query live backend endpoint if configured
     if (baseUrl) {
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-        let url = `${baseUrl}/api/news?jurisdiction=${jurisdiction}&language=${language}`;
+        const url = new URL(`${baseUrl}/api/news`);
+        url.searchParams.set('jurisdiction', jurisdiction);
+        url.searchParams.set('language', language);
         if (category && category !== 'all') {
-          url += `&category=${encodeURIComponent(category)}`;
+          url.searchParams.set('category', category);
         }
         if (documentType && documentType !== 'all') {
-          url += `&document_type=${encodeURIComponent(documentType)}`;
+          url.searchParams.set('document_type', documentType);
         }
 
-        const res = await fetch(url, {
-          signal: controller.signal,
-          headers: { Accept: 'application/json' },
-        });
-        clearTimeout(timeoutId);
+        // Fetch every page for "all" before excluding Haryana, so Haryana rows
+        // cannot consume the API's first-page limit and hide active updates.
+        const pageSize = jurisdiction === 'all' ? 100 : 20;
+        const fetchPage = async (offset: number) => {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 4000);
+          const pageUrl = new URL(url);
+          pageUrl.searchParams.set('limit', String(pageSize));
+          pageUrl.searchParams.set('offset', String(offset));
+          try {
+            return await fetch(pageUrl.toString(), {
+              signal: controller.signal,
+              headers: { Accept: 'application/json' },
+            });
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        };
 
+        const res = await fetchPage(0);
         if (res.ok) {
           const liveData = await res.json();
           if (Array.isArray(liveData.items) && liveData.items.length > 0) {
-            const mappedItems: NewsItem[] = liveData.items.map((raw: any) => ({
+            const rawItems = [...liveData.items];
+            const totalAvailable = Math.max(
+              rawItems.length,
+              Number(liveData.totalAvailable ?? liveData.total_available) || 0
+            );
+
+            for (let offset = rawItems.length; jurisdiction === 'all' && offset < totalAvailable;) {
+              const pageResponse = await fetchPage(offset);
+              if (!pageResponse.ok) throw new Error('Unable to load all government updates');
+              const pageData = await pageResponse.json();
+              if (!Array.isArray(pageData.items) || pageData.items.length === 0) break;
+              rawItems.push(...pageData.items);
+              offset = rawItems.length;
+            }
+
+            const activeRawItems = jurisdiction === 'all'
+              ? rawItems.filter((raw: any) => String(raw.jurisdiction).toLowerCase() !== 'haryana')
+              : rawItems;
+            const mappedItems: NewsItem[] = activeRawItems.map((raw: any) => ({
               id: raw.id || raw.news_id,
               headline: raw.headline || { en: raw.headline_display || '' },
               summary: raw.summary || { en: raw.summary_display || '' },
@@ -755,7 +786,7 @@ class NewsServiceSingleton {
               sourceStatus: 'live_feed',
               lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               filterApplied: jurisdiction,
-              totalAvailable: liveData.totalAvailable || liveData.total_available || mappedItems.length,
+              totalAvailable: jurisdiction === 'all' ? mappedItems.length : totalAvailable,
             };
           }
         }
@@ -768,7 +799,7 @@ class NewsServiceSingleton {
     let filtered: NewsItem[] = [];
 
     if (jurisdiction === 'all') {
-      filtered = [...VERIFIED_OFFICIAL_NEWS_REGISTRY];
+      filtered = VERIFIED_OFFICIAL_NEWS_REGISTRY.filter((item) => item.jurisdiction !== 'haryana');
     } else if (jurisdiction === 'central') {
       filtered = VERIFIED_OFFICIAL_NEWS_REGISTRY.filter((item) => item.jurisdiction === 'central');
     } else if (jurisdiction === 'punjab') {

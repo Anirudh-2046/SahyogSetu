@@ -9,6 +9,8 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: PYTHON_VERSION
+        value: 3.12.11
       - key: DEBUG
         value: "false"
       - key: CHAT_ANSWER_MODE
